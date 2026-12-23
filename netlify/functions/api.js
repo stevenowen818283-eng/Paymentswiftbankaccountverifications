@@ -21,6 +21,10 @@ async function sendEmail(to, subject, html, text) {
     console.log('[email:not-configured]', to, subject);
     return { ok: false, reason: 'not-configured' };
   }
+  const plain = (text && String(text).trim())
+    || String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    || subject
+    || 'Notification';
   try {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
@@ -28,9 +32,9 @@ async function sendEmail(to, subject, html, text) {
       body: JSON.stringify({
         sender: { email: MAIL_FROM, name: MAIL_FROM_NAME },
         to: [{ email: to }],
-        subject,
-        htmlContent: html || `<p>${escHtml(text || '')}</p>`,
-        textContent: text || ''
+        subject: subject || 'Notification',
+        htmlContent: html || `<p>${escHtml(plain)}</p>`,
+        textContent: plain
       })
     });
     const data = await res.json().catch(() => ({}));
@@ -706,7 +710,8 @@ exports.handler = async (event) => {
       const sendRes = await sendEmail(u.email, BRAND_NAME + ' — Password reset code',
         emailShell('Password Reset', `<p>Your password reset code is:</p>
           <div style="font-size:32px;font-weight:800;letter-spacing:8px;text-align:center;color:#0b3d91;padding:16px;background:#f4f8ff;border-radius:12px;margin:16px 0">${otp}</div>
-          <p>This code expires in 10 minutes. If you did not request this, please ignore this email.</p>`));
+          <p>This code expires in 10 minutes. If you did not request this, please ignore this email.</p>`),
+        `Your password reset code is: ${otp}`);
       if (!sendRes.ok) return err('Could not send email: ' + JSON.stringify(sendRes.error || sendRes.reason || 'unknown'), 500);
       const devMode = process.env.DEV_MODE === 'true';
       return ok({ ok: true, message: 'OTP sent to your email', ...(devMode ? { devOtp: otp } : {}) });
@@ -945,7 +950,7 @@ exports.handler = async (event) => {
         });
       }
       if (doEmail && u.email) {
-        await sendEmail(u.email, t, emailShell(t, `<p>${escHtml(m)}</p>`));
+        await sendEmail(u.email, t, emailShell(t, `<p>${escHtml(m)}</p>`), m);
       }
       await addAudit({ action: 'message_user', adminId: me.id, userId: u.id, email: doEmail, ts: Date.now() });
       return ok({ ok: true, emailSent: doEmail, inAppSent: doInApp });
@@ -997,7 +1002,7 @@ exports.handler = async (event) => {
               <p>Hi ${escHtml(u.fullName)},</p>
               <p>${escHtml(combined)}</p>
               <p>Reference: <b>${escHtml(tx.ref || '—')}</b></p>
-            `));
+            `), combined);
           }
         }
       }
@@ -1036,7 +1041,8 @@ exports.handler = async (event) => {
               <tr><td style="padding:6px 0;color:#5a6b86">Reference</td><td style="text-align:right;font-family:monospace">${tx.ref}</td></tr>
             </table>
             ${tx.bankMessage ? `<p style="background:#fff4d6;padding:12px;border-radius:8px"><b>Message:</b> ${escHtml(tx.bankMessage)}</p>` : ''}
-          `), { important: true });
+          `),
+          `Your withdrawal of ${money(tx.amount)} was approved. Ref: ${tx.ref}`);
       } else if (action === 'reject') {
         tx.type = 'withdraw_rejected'; tx.status = 'failed';
         await notify(u.id, 'Withdrawal rejected', `Your withdrawal of ${money(tx.amount)} was rejected.`, 'tx');
@@ -1046,7 +1052,8 @@ exports.handler = async (event) => {
             <p>Unfortunately your withdrawal of <b>${money(tx.amount)}</b> was rejected.</p>
             <p>Reference: <b>${tx.ref}</b></p>
             ${tx.bankMessage ? `<p style="background:#fff4d6;padding:12px;border-radius:8px"><b>Message:</b> ${escHtml(tx.bankMessage)}</p>` : ''}
-          `), { important: true });
+          `),
+          `Your withdrawal of ${money(tx.amount)} was rejected. Ref: ${tx.ref}`);
       } else return err('Invalid action');
       await saveTx(u.id, list);
       await addAudit({ action: 'withdrawal_' + action, adminId: me.id, userId: u.id, txId, ts: Date.now() });
