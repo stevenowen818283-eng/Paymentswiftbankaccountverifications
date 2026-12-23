@@ -579,8 +579,9 @@ exports.handler = async (event) => {
           <tr><td style="padding:6px 0;color:#5a6b86">Date</td><td style="text-align:right">${fmtDate(stamp)}</td></tr>
           ${note ? `<tr><td style="padding:6px 0;color:#5a6b86">Note</td><td style="text-align:right">${escHtml(note)}</td></tr>` : ''}
         </table>`);
-     maybeEmail(sender, `Debit: ${money(amt)} sent — ${ref}`, debitHtml, { important: true }),
-maybeEmail(rec, `Credit: ${money(amt)} received — ${ref}`, creditHtml, { important: true })
+      await Promise.all([
+        maybeEmail(sender, `Debit: ${money(amt)} sent — ${ref}`, debitHtml, { important: true }),
+        maybeEmail(rec, `Credit: ${money(amt)} received — ${ref}`, creditHtml, { important: true })
       ]);
       return ok({
         ok: true, ref, fee, total,
@@ -689,40 +690,35 @@ maybeEmail(rec, `Credit: ${money(amt)} received — ${ref}`, creditHtml, { impor
       await maybeEmail(u, 'Password changed', emailShell('Password changed', `<p>Hi ${escHtml(u.fullName)}, your password was successfully changed.</p>`), { important: true });
       return ok({ ok: true, token: sign(u) });
     }
-      
-      if (path === '/reset-password' && method === 'POST') {
+
+    if (path === '/forgot-password' && method === 'POST') {
+      const { email, paymentId } = body;
+      if (!email || !paymentId) return err('Enter email and Payment ID');
+      const u = byEmail.get((email || '').trim().toLowerCase());
+      const pid = String(paymentId || '').replace(/\s+/g, '').toUpperCase();
+      const storedPid = String((u && u.paymentId) || '').replace(/\s+/g, '').toUpperCase();
+      if (!u || storedPid !== pid) return err('No matching account found', 404);
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      u.resetOtp = otp;
+      u.resetOtpExpiry = Date.now() + 10 * 60 * 1000;
+      u.resetOtpAttempts = 0;
+      await saveUser(u);
+      const sendRes = await sendEmail(u.email, BRAND_NAME + ' — Password reset code',
+        emailShell('Password Reset', `<p>Your password reset code is:</p>
+          <div style="font-size:32px;font-weight:800;letter-spacing:8px;text-align:center;color:#0b3d91;padding:16px;background:#f4f8ff;border-radius:12px;margin:16px 0">${otp}</div>
+          <p>This code expires in 10 minutes. If you did not request this, please ignore this email.</p>`));
+      if (!sendRes.ok) return err('Could not send email: ' + JSON.stringify(sendRes.error || sendRes.reason || 'unknown'), 500);
+      const devMode = process.env.DEV_MODE === 'true';
+      return ok({ ok: true, message: 'OTP sent to your email', ...(devMode ? { devOtp: otp } : {}) });
+    }
+
+    if (path === '/reset-password' && method === 'POST') {
       const { email, paymentId, otp, newPassword } = body;
       if (!newPassword || newPassword.length < 6) return err('Password must be 6+ chars');
       const u = byEmail.get((email || '').trim().toLowerCase());
       const pid = String(paymentId || '').replace(/\s+/g, '').toUpperCase();
       const storedPid = String((u && u.paymentId) || '').replace(/\s+/g, '').toUpperCase();
       if (!u || storedPid !== pid) return err('No matching account', 404);
-      if (!u.resetOtp) return err('No active reset. Request a new code.', 400);
-      if ((u.resetOtpAttempts || 0) >= 5) {
-        delete u.resetOtp; delete u.resetOtpExpiry; delete u.resetOtpAttempts;
-        await saveUser(u);
-        return err('Too many attempts. Request a new code.', 400);
-      }
-      if (u.resetOtp !== otp) {
-        u.resetOtpAttempts = (u.resetOtpAttempts || 0) + 1;
-        await saveUser(u);
-        return err('Invalid OTP', 401);
-      }
-      if ((u.resetOtpExpiry || 0) < Date.now()) return err('OTP expired', 401);
-      u.passwordHash = await bcrypt.hash(newPassword, 10);
-      delete u.resetOtp; delete u.resetOtpExpiry; delete u.resetOtpAttempts;
-      u.tokenVersion = (u.tokenVersion || 0) + 1;
-      await saveUser(u);
-      await notify(u.id, 'Password reset', 'Your password was reset successfully.', 'security');
-      return ok({ ok: true });
-    }
-
-    if (path === '/reset-password' && method === 'POST') {
-      const { email, paymentId, otp, newPassword } = body;
-      if (!newPassword || newPassword.length < 6) return err('Password must be 6+ chars');
-      const u = byEmail.get((email || '').toLowerCase());
-      const pid = String(paymentId || '').trim().toUpperCase();
-      if (!u || (u.paymentId || '').toUpperCase() !== pid) return err('No matching account', 404);
       if (!u.resetOtp) return err('No active reset. Request a new code.', 400);
       if ((u.resetOtpAttempts || 0) >= 5) {
         delete u.resetOtp; delete u.resetOtpExpiry; delete u.resetOtpAttempts;
