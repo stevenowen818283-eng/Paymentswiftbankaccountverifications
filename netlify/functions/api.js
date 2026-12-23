@@ -579,9 +579,8 @@ exports.handler = async (event) => {
           <tr><td style="padding:6px 0;color:#5a6b86">Date</td><td style="text-align:right">${fmtDate(stamp)}</td></tr>
           ${note ? `<tr><td style="padding:6px 0;color:#5a6b86">Note</td><td style="text-align:right">${escHtml(note)}</td></tr>` : ''}
         </table>`);
-      await Promise.all([
-        maybeEmail(sender, `Debit: ${money(amt)} sent — ${ref}`, debitHtml),
-        maybeEmail(rec, `Credit: ${money(amt)} received — ${ref}`, creditHtml)
+     maybeEmail(sender, `Debit: ${money(amt)} sent — ${ref}`, debitHtml, { important: true }),
+maybeEmail(rec, `Credit: ${money(amt)} received — ${ref}`, creditHtml, { important: true })
       ]);
       return ok({
         ok: true, ref, fee, total,
