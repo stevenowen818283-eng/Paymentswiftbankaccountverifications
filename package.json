@@ -1,20 +1,18 @@
 {
   "name": "payment-swift-bank",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Payment Swift Bank — Netlify Functions + Blobs single-page payments app",
-  "engines": { "node": ">=18" },
   "scripts": {
-    "dev": "netlify dev",
-    "deploy": "netlify deploy --prod",
-    "lint": "node --check netlify/functions/api.js"
+    "build": "echo build ok"
   },
   "dependencies": {
     "@netlify/blobs": "^8.1.0",
     "bcryptjs": "^2.4.3",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "otplib": "^12.0.1",
+    "qrcode": "^1.5.3"
   },
-  "devDependencies": {
-    "netlify-cli": "^17.0.0"
+  "engines": {
+    "node": ">=18"
   }
 }
