@@ -156,6 +156,29 @@ function genPaymentId(existing) {
   return 'PSB-' + Date.now().toString(36).toUpperCase().slice(-9);
 }
 
+function normalizeSavedMethodFromSignup(savedMethod) {
+  if (!savedMethod) return [];
+  const methodKey = String(savedMethod.methodKey || savedMethod.key || '').trim();
+  const methodName = String(savedMethod.methodName || savedMethod.name || '').trim();
+  const fieldsIn = savedMethod.fields && typeof savedMethod.fields === 'object' ? savedMethod.fields : {};
+  const fields = {};
+  for (const k of Object.keys(fieldsIn)) {
+    const v = String(fieldsIn[k] ?? '').trim();
+    if (v) fields[k] = v;
+  }
+  // Save main account value if provided (e.g., PayPal email, Cash App tag, Bank account number)
+  const accountVal = String(savedMethod.account || savedMethod.value || fields.account || '').trim();
+  if (accountVal) fields.account = accountVal;
+  if (!methodKey && !methodName) return [];
+  return [{
+    id: rid('sm_'),
+    methodKey: methodKey || methodName.toLowerCase().replace(/[^a-z0-9]+/g, ''),
+    methodName: methodName || methodKey,
+    fields,
+    createdAt: Date.now()
+  }];
+}
+
 function publicUser(u) {
   return {
     id: u.id,
@@ -381,7 +404,7 @@ exports.handler = async (event) => {
     }
 
     /* ======================================================================
-     * REGISTER — Payment ID auto-generated silently, Authenticator auto-enabled
+     * REGISTER
      * ====================================================================== */
     if (path === '/register' && method === 'POST') {
       const { fullName, email, phone, dob, nationality, gender, wallet, password, savedMethod, inviteCode } = body;
@@ -399,6 +422,7 @@ exports.handler = async (event) => {
       const paymentId = genPaymentId(existingPaymentIds);
       const emailVerif = settings.requireEmailVerification !== false;
       const wantsAuth  = settings.requireAuthenticator !== false;
+      const initialSavedMethods = normalizeSavedMethodFromSignup(savedMethod);
 
       if (!emailVerif && !wantsAuth) {
         const id = 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -411,7 +435,7 @@ exports.handler = async (event) => {
           withdrawalRestricted: settings.withdrawalRestrictionDefault !== false,
           withdrawalLimit: 10000, createdAt: Date.now(),
           emailVerified: true, emailNotifications: true, tokenVersion: 0,
-          savedMethods: savedMethod ? [{ id: rid('sm_'), methodKey: savedMethod.methodKey || savedMethod.key, methodName: savedMethod.methodName || savedMethod.name, fields: savedMethod.fields || {}, createdAt: Date.now() }] : []
+          savedMethods: initialSavedMethods
         };
         await saveUser(user); await saveTx(user.id, []);
         await notify(user.id, 'Welcome to ' + BRAND_NAME + '!', 'Your account is ready. Please set a transaction PIN for security.', 'welcome');
@@ -432,7 +456,7 @@ exports.handler = async (event) => {
           withdrawalLimit: 10000, createdAt: Date.now(),
           emailVerified: true, emailNotifications: true, tokenVersion: 0,
           totpEnabled: false, totpPending: false,
-          savedMethods: savedMethod ? [{ id: rid('sm_'), methodKey: savedMethod.methodKey || savedMethod.key, methodName: savedMethod.methodName || savedMethod.name, fields: savedMethod.fields || {}, createdAt: Date.now() }] : []
+          savedMethods: initialSavedMethods
         };
         const totpSetup = await issueTotpSetup(user);
         await saveTx(user.id, []);
@@ -473,7 +497,7 @@ exports.handler = async (event) => {
         withdrawalLimit: 10000, createdAt: Date.now(),
         emailVerified: true, emailNotifications: true, tokenVersion: 0,
         totpEnabled: false, totpPending: false,
-        savedMethods: rec.savedMethod ? [{ id: rid('sm_'), methodKey: rec.savedMethod.methodKey || rec.savedMethod.key, methodName: rec.savedMethod.methodName || rec.savedMethod.name, fields: rec.savedMethod.fields || {}, createdAt: Date.now() }] : []
+        savedMethods: normalizeSavedMethodFromSignup(rec.savedMethod)
       };
       await saveUser(user); await saveTx(user.id, []);
       await pendingStore.delete(pendingId);
@@ -489,7 +513,7 @@ exports.handler = async (event) => {
       return ok({ token: sign(user), user: publicUserForUser(user) });
     }
 
-    /* ---- Finalize TOTP setup ---- */
+    /* ---- Finalize TOTP ---- */
     if (path === '/totp/finalize' && method === 'POST') {
       const { userId, code } = body;
       if (!userId || !code) return err('Missing fields');
@@ -787,6 +811,9 @@ exports.handler = async (event) => {
       return ok({ ok: true, ref, fee, total, receipt: { ref, amount: amt, fee, total, party: rec.fullName, partyPaymentId: rec.paymentId, partyAccount: rec.accountNumber, senderName: sender.fullName, senderPaymentId: sender.paymentId, note: note || '', date: stamp, status: 'success' } });
     }
 
+    /* ======================================================================
+     * WITHDRAW — reliably saves the method (including main account) when requested
+     * ====================================================================== */
     if (path === '/withdraw' && method === 'POST') {
       const me = authUser(event); if (!me) return err('Unauthorized', 401);
       const { amount, methodKey, account, dest, pin, fields, saveMethod } = body;
@@ -799,7 +826,7 @@ exports.handler = async (event) => {
       const acct = (account || dest || (fields && fields.account) || '').trim();
       if (!acct) return err('Enter your account email or username');
       const providedFields = fields || {};
-      const savedFields = {}; const fieldLabels = {};
+      const savedFields = { account: acct }; const fieldLabels = {};
       for (const ef of (meta.extraFields || [])) {
         const v = String(providedFields[ef.key] || '').trim();
         if (ef.required && !v) return err(ef.label + ' is required');
@@ -818,8 +845,11 @@ exports.handler = async (event) => {
       if (saveMethod === true) {
         u.savedMethods = u.savedMethods || [];
         const existing = u.savedMethods.find(sm => sm.methodKey === meta.key && sm.fields && sm.fields.account === acct);
-        if (existing) existing.fields = { ...existing.fields, ...savedFields, account: acct };
-        else {
+        if (existing) {
+          existing.fields = { ...existing.fields, ...savedFields, account: acct };
+          existing.methodName = meta.name;
+          savedMethodOut = existing;
+        } else {
           const sm = { id: rid('sm_'), methodKey: meta.key, methodName: meta.name, fields: { ...savedFields, account: acct }, createdAt: Date.now() };
           u.savedMethods.push(sm); savedMethodOut = sm;
         }
@@ -830,7 +860,7 @@ exports.handler = async (event) => {
         await addTx(u.id, { id: rid('t_'), ref, type: 'withdraw_pending', amount: amt, party: meta.name, methodKey: meta.key, methodLogo: meta.logo, account: acct, destination: destDetails, fields: savedFields, fieldLabels, note: acct, date: stamp, status: 'pending' });
         await notify(u.id, 'Withdrawal submitted', `Your withdrawal request of ${money(amt)} is being processed.`, 'tx');
         await maybeEmail(u, `Withdrawal request received — ${ref}`, emailShell('Withdrawal Request', `<p>Hi ${escHtml(u.fullName)}, your withdrawal of <b>${money(amt)}</b> is being processed.</p>`), { important: true });
-        return ok({ ok: true, status: 'pending', ref, destination: destDetails, savedMethod: savedMethodOut });
+        return ok({ ok: true, status: 'pending', ref, destination: destDetails, savedMethod: savedMethodOut, user: publicUserForUser(u) });
       }
 
       u.balance = Number(u.balance) - amt;
@@ -838,7 +868,7 @@ exports.handler = async (event) => {
       await addTx(u.id, { id: rid('t_'), ref, type: 'withdraw', amount: amt, party: meta.name, methodKey: meta.key, methodLogo: meta.logo, account: acct, destination: destDetails, fields: savedFields, fieldLabels, note: acct, date: stamp, status: 'success' });
       await notify(u.id, 'Withdrawal completed', `${money(amt)} sent to your ${meta.name}`, 'tx');
       await maybeEmail(u, `Withdrawal completed — ${ref}`, emailShell('Withdrawal Completed', `<p>Hi ${escHtml(u.fullName)}, your withdrawal of <b>${money(amt)}</b> has been processed.</p>`), { important: true });
-      return ok({ ok: true, status: 'success', ref, destination: destDetails, savedMethod: savedMethodOut });
+      return ok({ ok: true, status: 'success', ref, destination: destDetails, savedMethod: savedMethodOut, user: publicUserForUser(u) });
     }
 
     if (path === '/change-password' && method === 'POST') {
@@ -891,10 +921,12 @@ exports.handler = async (event) => {
         if (ef.required && !v) return err(ef.label + ' is required');
         if (v) saved[ef.key] = v;
       }
+      const acct = String(provided.account || provided.acct || '').trim();
+      if (acct) saved.account = acct;
       u.savedMethods = u.savedMethods || [];
       const sm = { id: rid('sm_'), methodKey: meta.key, methodName: meta.name, fields: saved, createdAt: Date.now() };
       u.savedMethods.push(sm); await saveUser(u);
-      return ok({ ok: true, method: sm, savedMethods: u.savedMethods });
+      return ok({ ok: true, method: sm, savedMethods: u.savedMethods, user: publicUserForUser(u) });
     }
 
     if (path === '/methods/delete' && method === 'POST') {
