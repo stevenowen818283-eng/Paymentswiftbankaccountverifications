@@ -4,7 +4,6 @@
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["@netlify/blobs", "bcryptjs", "jsonwebtoken"]
 
 [[redirects]]
   from = "/api/*"
@@ -16,8 +15,3 @@
   from = "/*"
   to = "/index.html"
   status = 200
-
-[dev]
-  command = "netlify dev"
-  publish = "public"
-  functions = "netlify/functions"
