@@ -1,18 +1,14 @@
 {
   "name": "payment-swift-bank",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "private": true,
-  "scripts": {
-    "build": "echo build ok"
+  "description": "Payment Swift Bank — digital payment platform",
+  "engines": {
+    "node": ">=18"
   },
   "dependencies": {
     "@netlify/blobs": "^8.1.0",
     "bcryptjs": "^2.4.3",
-    "jsonwebtoken": "^9.0.2",
-    "otplib": "^12.0.1",
-    "qrcode": "^1.5.3"
-  },
-  "engines": {
-    "node": ">=18"
+    "jsonwebtoken": "^9.0.2"
   }
 }
