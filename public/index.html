@@ -219,157 +219,24 @@ td.num{font-weight:800;white-space:nowrap}
 .method-item .mi-key{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace}
 .row-del{background:var(--red-bg);color:var(--red);border:none;border-radius:8px;width:30px;height:30px;font-size:14px;font-weight:800;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;padding:0}
 
-/* ======================================================================
-   ADMIN METHOD MANAGER — FIXED COMPACT SCREEN-FITTING LAYOUT
-   ====================================================================== */
-.admin-method-card{
-  background:#fff;
-  border:1.5px solid var(--line);
-  border-radius:14px;
-  padding:12px;
-  margin-bottom:10px;
-  box-shadow:var(--shadow-sm);
-  width:100%;
-  max-width:100%;
-  overflow:hidden;
-}
-.admin-method-row{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  width:100%;
-  margin-bottom:8px;
-  min-width:0;
-}
+/* Admin method manager — compact fixed layout */
+.admin-method-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow-sm);width:100%;max-width:100%;overflow:hidden}
+.admin-method-row{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:8px;min-width:0}
 .admin-method-row:last-child{margin-bottom:0}
-.admin-method-row .am-check{
-  width:18px!important;
-  height:18px!important;
-  min-width:18px;
-  margin:0!important;
-  padding:0!important;
-  flex-shrink:0;
-  accent-color:var(--green);
-}
-.admin-method-card input[type="text"]{
-  flex:1;
-  min-width:0;
-  width:auto!important;
-  max-width:100%;
-  margin:0!important;
-  padding:8px 10px!important;
-  border:1.5px solid var(--line)!important;
-  border-radius:9px!important;
-  font-size:13px!important;
-  font-family:inherit;
-  background:#fff;
-  color:var(--ink);
-  outline:none;
-  line-height:1.3;
-  height:auto!important;
-  box-shadow:none;
-}
-.admin-method-card input[type="text"]:focus{
-  border-color:var(--b500)!important;
-  box-shadow:0 0 0 3px rgba(26,115,232,.14);
-}
-.admin-method-card input.am-name{
-  font-weight:700;
-  font-size:13.5px!important;
-}
-.admin-method-card input.am-small{
-  font-size:11.5px!important;
-  color:var(--muted);
-}
-.admin-method-card .row-del{
-  width:30px;
-  height:30px;
-  min-width:30px;
-  font-size:13px;
-  padding:0;
-  margin:0;
-  flex-shrink:0;
-}
-.admin-method-key{
-  font-size:10px;
-  color:var(--muted);
-  font-family:ui-monospace,monospace;
-  background:var(--b50);
-  padding:4px 8px;
-  border-radius:6px;
-  display:inline-block;
-  max-width:100%;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.admin-method-extra{
-  margin-top:8px;
-  padding-top:8px;
-  border-top:1px dashed var(--line);
-  width:100%;
-}
-.admin-method-extra-title{
-  font-size:10.5px;
-  font-weight:800;
-  color:var(--b700);
-  margin-bottom:6px;
-  text-transform:uppercase;
-  letter-spacing:.5px;
-}
-.admin-method-extra .extra-field-row{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  margin-top:6px;
-  background:var(--b50);
-  padding:6px;
-  border-radius:8px;
-  width:100%;
-  min-width:0;
-}
-.admin-method-extra .extra-field-row input[type="text"]{
-  flex:1;
-  min-width:0;
-  width:auto!important;
-  margin:0!important;
-  padding:6px 8px!important;
-  border:1px solid var(--line)!important;
-  border-radius:7px!important;
-  font-size:12px!important;
-  background:#fff;
-  height:auto!important;
-  box-shadow:none;
-}
-.admin-method-extra .extra-field-row input[type="text"]:focus{
-  border-color:var(--b500)!important;
-  box-shadow:0 0 0 3px rgba(26,115,232,.14);
-}
-.admin-method-extra .extra-field-row label{
-  display:flex;
-  align-items:center;
-  gap:4px;
-  font-size:11px;
-  font-weight:700;
-  color:var(--muted);
-  margin:0!important;
-  white-space:nowrap;
-  flex-shrink:0;
-}
-.admin-method-extra .extra-field-row input[type="checkbox"]{
-  width:15px!important;
-  height:15px!important;
-  margin:0!important;
-  padding:0!important;
-  flex-shrink:0;
-  accent-color:var(--green);
-}
-.admin-method-extra .extra-field-row .row-del{
-  width:26px;
-  height:26px;
-  min-width:26px;
-  font-size:12px;
-}
+.admin-method-row .am-check{width:18px!important;height:18px!important;min-width:18px;margin:0!important;padding:0!important;flex-shrink:0;accent-color:var(--green)}
+.admin-method-card input[type="text"]{flex:1;min-width:0;width:auto!important;max-width:100%;margin:0!important;padding:8px 10px!important;border:1.5px solid var(--line)!important;border-radius:9px!important;font-size:13px!important;font-family:inherit;background:#fff;color:var(--ink);outline:none;line-height:1.3;height:auto!important;box-shadow:none}
+.admin-method-card input[type="text"]:focus{border-color:var(--b500)!important;box-shadow:0 0 0 3px rgba(26,115,232,.14)}
+.admin-method-card input.am-name{font-weight:700;font-size:13.5px!important}
+.admin-method-card input.am-small{font-size:11.5px!important;color:var(--muted)}
+.admin-method-card .row-del{width:30px;height:30px;min-width:30px;font-size:13px;padding:0;margin:0;flex-shrink:0}
+.admin-method-key{font-size:10px;color:var(--muted);font-family:ui-monospace,monospace;background:var(--b50);padding:4px 8px;border-radius:6px;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-method-extra{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);width:100%}
+.admin-method-extra-title{font-size:10.5px;font-weight:800;color:var(--b700);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.admin-method-extra .extra-field-row{display:flex;align-items:center;gap:6px;margin-top:6px;background:var(--b50);padding:6px;border-radius:8px;width:100%;min-width:0}
+.admin-method-extra .extra-field-row input[type="text"]{flex:1;min-width:0;width:auto!important;margin:0!important;padding:6px 8px!important;border:1px solid var(--line)!important;border-radius:7px!important;font-size:12px!important;background:#fff;height:auto!important;box-shadow:none}
+.admin-method-extra .extra-field-row label{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--muted);margin:0!important;white-space:nowrap;flex-shrink:0}
+.admin-method-extra .extra-field-row input[type="checkbox"]{width:15px!important;height:15px!important;margin:0!important;padding:0!important;flex-shrink:0;accent-color:var(--green)}
+.admin-method-extra .extra-field-row .row-del{width:26px;height:26px;min-width:26px;font-size:12px}
 
 /* Channel rows */
 .channel-row{display:flex;gap:7px;margin-bottom:8px;flex-wrap:wrap;align-items:center;background:var(--b50);padding:10px;border-radius:11px;width:100%}
@@ -946,9 +813,6 @@ function authHTML() {
     <form id="loginForm" class="form" autocomplete="off">
       <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
       <label>Password<input name="password" type="password" required placeholder="••••••••"></label>
-      <div id="loginTotpRow" style="display:none">
-        <label>Authenticator code (6 digits)<input name="code" type="text" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="000000"></label>
-      </div>
       <div class="error" id="authError"></div>
       <button class="btn primary block" type="submit">Login</button>
       <div style="text-align:center;margin-top:10px"><span class="link" id="forgotLink">Forgot password?</span></div>
@@ -1051,20 +915,6 @@ function bindAuth() {
   const ltf = document.getElementById('loginTotpForm'); if (ltf) ltf.onsubmit = onLoginTotp;
   const ftf = document.getElementById('forgotTotpForm'); if (ftf) ftf.onsubmit = onForgotTotp;
   if (mode === 'verify') bindVerify();
-  const loginEmail = document.querySelector('#loginForm input[name="email"]');
-  if (loginEmail) {
-    let lastChecked = '';
-    loginEmail.onblur = async () => {
-      const email = loginEmail.value.trim().toLowerCase();
-      if (!email || email === lastChecked) return;
-      lastChecked = email;
-      try {
-        const d = await api('/check-totp', { method: 'POST', body: { email } });
-        const row = document.getElementById('loginTotpRow');
-        if (row) row.style.display = d.requiresTotp ? 'block' : 'none';
-      } catch (_) {}
-    };
-  }
 }
 function bindVerify() {
   const inputs = document.querySelectorAll('.otp-input');
@@ -1134,12 +984,14 @@ async function onLogin(e) {
   e.preventDefault();
   const f = e.target;
   const body = { email: f.email.value.trim(), password: f.password.value };
-  if (f.code && f.code.value.trim()) body.code = f.code.value.trim();
   try {
     const d = await api('/login', { method: 'POST', body });
     if (d.requiresTotp) { pendingReg = { email: body.email, password: body.password }; mode = 'login-totp'; render(); return; }
     await finishLogin(d);
-  } catch (err) { showError('authError', err.message); }
+  } catch (err) {
+    if (err.data && err.data.requiresTotp) { pendingReg = { email: body.email, password: body.password }; mode = 'login-totp'; render(); return; }
+    showError('authError', err.message);
+  }
 }
 async function onLoginTotp(e) {
   e.preventDefault();
