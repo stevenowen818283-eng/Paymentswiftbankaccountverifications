@@ -13,12 +13,8 @@ const BREVO_API_KEY  = process.env.BREVO_API_KEY || '';
 const MAIL_FROM      = process.env.MAIL_FROM || '';
 const MAIL_FROM_NAME = process.env.MAIL_FROM_NAME || BRAND_NAME;
 
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.includes('change-this')) {
-  console.warn('[warn] JWT_SECRET is not set to a secure value');
-}
-
 /* ==========================================================================
- * TOTP (RFC 6238) — no external dependency
+ * TOTP (RFC 6238) — zero dependencies
  * ========================================================================== */
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 function base32Encode(buf) {
@@ -74,7 +70,7 @@ function generateBackupCodes(n = 10) {
 }
 
 /* ==========================================================================
- * Utilities
+ * Helpers
  * ========================================================================== */
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -223,7 +219,7 @@ function defaultSettings() {
     minWithdraw: 0.01, maxWithdraw: 100000,
     withdrawalRestrictionDefault: true,
     requireEmailVerification: true,
-    requireAuthenticator: false,
+    requireAuthenticator: true,
     supportOnline: true,
     methods: DEFAULT_METHODS.map(m => ({ ...m, enabled: true })),
     supportChannels: [
@@ -302,7 +298,7 @@ exports.handler = async (event) => {
       }
       s.methods = s.methods.map(m => ({ extraFields: [], ...m }));
       if (!Array.isArray(s.supportChannels)) s.supportChannels = defaultSettings().supportChannels;
-      if (typeof s.requireAuthenticator !== 'boolean') s.requireAuthenticator = false;
+      if (typeof s.requireAuthenticator !== 'boolean') s.requireAuthenticator = true;
       return s;
     };
     const saveSettings = (s) => settingsStore.setJSON('platform', s);
@@ -385,10 +381,10 @@ exports.handler = async (event) => {
     }
 
     /* ======================================================================
-     * REGISTER
+     * REGISTER — Payment ID auto-generated silently, Authenticator auto-enabled
      * ====================================================================== */
     if (path === '/register' && method === 'POST') {
-      const { fullName, email, phone, dob, nationality, gender, wallet, password, savedMethod, inviteCode, useAuthenticator } = body;
+      const { fullName, email, phone, dob, nationality, gender, wallet, password, savedMethod, inviteCode } = body;
 
       if (INVITE_CODE) {
         const given = String(inviteCode || '').trim().toUpperCase();
@@ -402,8 +398,7 @@ exports.handler = async (event) => {
 
       const paymentId = genPaymentId(existingPaymentIds);
       const emailVerif = settings.requireEmailVerification !== false;
-      const authForced = settings.requireAuthenticator === true;
-      const wantsAuth  = useAuthenticator === true || authForced;
+      const wantsAuth  = settings.requireAuthenticator !== false;
 
       if (!emailVerif && !wantsAuth) {
         const id = 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -441,7 +436,7 @@ exports.handler = async (event) => {
         };
         const totpSetup = await issueTotpSetup(user);
         await saveTx(user.id, []);
-        return ok({ ok: true, requiresTotp: true, userId: user.id, paymentId, totp: totpSetup, message: 'Scan the QR key with your authenticator app and verify a code to finish setup.' });
+        return ok({ ok: true, requiresTotp: true, userId: user.id, paymentId, totp: totpSetup, message: 'Authenticator setup required to finish creating your account.' });
       }
 
       const rec = await createPendingRegistration({
@@ -494,7 +489,7 @@ exports.handler = async (event) => {
       return ok({ token: sign(user), user: publicUserForUser(user) });
     }
 
-    /* ---- Finalize TOTP setup (post-signup) ---- */
+    /* ---- Finalize TOTP setup ---- */
     if (path === '/totp/finalize' && method === 'POST') {
       const { userId, code } = body;
       if (!userId || !code) return err('Missing fields');
@@ -510,9 +505,7 @@ exports.handler = async (event) => {
       return ok({ ok: true, token: sign(u), user: publicUserForUser(u), backupCodes: plainBackup });
     }
 
-    /* ======================================================================
-     * LOGIN — with TOTP
-     * ====================================================================== */
+    /* ---- Login ---- */
     if (path === '/login' && method === 'POST') {
       const email = (body.email || '').trim().toLowerCase();
       const password = body.password || '';
@@ -787,27 +780,9 @@ exports.handler = async (event) => {
         notify(sender.id, 'Money sent', `You sent ${money(amt)} to ${rec.fullName}`, 'tx'),
         notify(rec.id, 'Money received', `You received ${money(amt)} from ${sender.fullName}`, 'tx')
       ]);
-      const debitHtml = emailShell('Debit Confirmation', `<p>Hi ${escHtml(sender.fullName)},</p><p>Your transfer has been sent successfully.</p>
-        <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px">
-          <tr><td style="padding:6px 0;color:#5a6b86">Amount</td><td style="text-align:right;font-weight:700">${money(amt)}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Fee</td><td style="text-align:right">${money(fee)}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Total</td><td style="text-align:right;font-weight:700">${money(total)}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Recipient</td><td style="text-align:right">${escHtml(rec.fullName)} (${escHtml(rec.paymentId || '')})</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Transaction ID</td><td style="text-align:right;font-family:monospace">${ref}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Date</td><td style="text-align:right">${fmtDate(stamp)}</td></tr>
-          ${note ? `<tr><td style="padding:6px 0;color:#5a6b86">Note</td><td style="text-align:right">${escHtml(note)}</td></tr>` : ''}
-        </table>`);
-      const creditHtml = emailShell('Credit Confirmation', `<p>Hi ${escHtml(rec.fullName)},</p><p>You have received a payment.</p>
-        <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px">
-          <tr><td style="padding:6px 0;color:#5a6b86">Amount</td><td style="text-align:right;font-weight:700">${money(amt)}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Sender</td><td style="text-align:right">${escHtml(sender.fullName)} (${escHtml(sender.paymentId || '')})</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Transaction ID</td><td style="text-align:right;font-family:monospace">${ref}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Date</td><td style="text-align:right">${fmtDate(stamp)}</td></tr>
-          ${note ? `<tr><td style="padding:6px 0;color:#5a6b86">Note</td><td style="text-align:right">${escHtml(note)}</td></tr>` : ''}
-        </table>`);
       await Promise.all([
-        maybeEmail(sender, `Debit: ${money(amt)} sent — ${ref}`, debitHtml, { important: true }),
-        maybeEmail(rec, `Credit: ${money(amt)} received — ${ref}`, creditHtml, { important: true })
+        maybeEmail(sender, `Debit: ${money(amt)} sent — ${ref}`, emailShell('Debit Confirmation', `<p>Hi ${escHtml(sender.fullName)}, your transfer has been sent.</p><p>Amount: <b>${money(amt)}</b><br>Recipient: ${escHtml(rec.fullName)}<br>Ref: ${ref}</p>`), { important: true }),
+        maybeEmail(rec, `Credit: ${money(amt)} received — ${ref}`, emailShell('Credit Confirmation', `<p>Hi ${escHtml(rec.fullName)}, you received a payment.</p><p>Amount: <b>${money(amt)}</b><br>From: ${escHtml(sender.fullName)}<br>Ref: ${ref}</p>`), { important: true })
       ]);
       return ok({ ok: true, ref, fee, total, receipt: { ref, amount: amt, fee, total, party: rec.fullName, partyPaymentId: rec.paymentId, partyAccount: rec.accountNumber, senderName: sender.fullName, senderPaymentId: sender.paymentId, note: note || '', date: stamp, status: 'success' } });
     }
@@ -854,15 +829,7 @@ exports.handler = async (event) => {
       if (u.withdrawalRestricted !== false) {
         await addTx(u.id, { id: rid('t_'), ref, type: 'withdraw_pending', amount: amt, party: meta.name, methodKey: meta.key, methodLogo: meta.logo, account: acct, destination: destDetails, fields: savedFields, fieldLabels, note: acct, date: stamp, status: 'pending' });
         await notify(u.id, 'Withdrawal submitted', `Your withdrawal request of ${money(amt)} is being processed.`, 'tx');
-        await maybeEmail(u, `Withdrawal request received — ${ref}`, emailShell('Withdrawal Request', `
-          <p>Hi ${escHtml(u.fullName)},</p><p>We've received your withdrawal request and it's now being processed.</p>
-          <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px">
-            <tr><td style="padding:6px 0;color:#5a6b86">Amount</td><td style="text-align:right;font-weight:700">${money(amt)}</td></tr>
-            <tr><td style="padding:6px 0;color:#5a6b86">Method</td><td style="text-align:right">${escHtml(meta.name)}</td></tr>
-            <tr><td style="padding:6px 0;color:#5a6b86">Destination</td><td style="text-align:right">${escHtml(acct)}</td></tr>
-            <tr><td style="padding:6px 0;color:#5a6b86">Reference</td><td style="text-align:right;font-family:monospace">${ref}</td></tr>
-            <tr><td style="padding:6px 0;color:#5a6b86">Date</td><td style="text-align:right">${fmtDate(stamp)}</td></tr>
-          </table>`), { important: true });
+        await maybeEmail(u, `Withdrawal request received — ${ref}`, emailShell('Withdrawal Request', `<p>Hi ${escHtml(u.fullName)}, your withdrawal of <b>${money(amt)}</b> is being processed.</p>`), { important: true });
         return ok({ ok: true, status: 'pending', ref, destination: destDetails, savedMethod: savedMethodOut });
       }
 
@@ -870,15 +837,7 @@ exports.handler = async (event) => {
       await saveUser(u);
       await addTx(u.id, { id: rid('t_'), ref, type: 'withdraw', amount: amt, party: meta.name, methodKey: meta.key, methodLogo: meta.logo, account: acct, destination: destDetails, fields: savedFields, fieldLabels, note: acct, date: stamp, status: 'success' });
       await notify(u.id, 'Withdrawal completed', `${money(amt)} sent to your ${meta.name}`, 'tx');
-      await maybeEmail(u, `Withdrawal completed — ${ref}`, emailShell('Withdrawal Completed', `
-        <p>Hi ${escHtml(u.fullName)},</p><p>Your withdrawal has been processed successfully.</p>
-        <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px">
-          <tr><td style="padding:6px 0;color:#5a6b86">Amount</td><td style="text-align:right;font-weight:700">${money(amt)}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Method</td><td style="text-align:right">${escHtml(meta.name)}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Destination</td><td style="text-align:right">${escHtml(acct)}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Reference</td><td style="text-align:right;font-family:monospace">${ref}</td></tr>
-          <tr><td style="padding:6px 0;color:#5a6b86">Date</td><td style="text-align:right">${fmtDate(stamp)}</td></tr>
-        </table>`), { important: true });
+      await maybeEmail(u, `Withdrawal completed — ${ref}`, emailShell('Withdrawal Completed', `<p>Hi ${escHtml(u.fullName)}, your withdrawal of <b>${money(amt)}</b> has been processed.</p>`), { important: true });
       return ok({ ok: true, status: 'success', ref, destination: destDetails, savedMethod: savedMethodOut });
     }
 
@@ -892,7 +851,6 @@ exports.handler = async (event) => {
       u.passwordHash = await bcrypt.hash(next, 10); u.tokenVersion = (u.tokenVersion || 0) + 1;
       await saveUser(u);
       await notify(u.id, 'Password changed', 'Your password was successfully changed.', 'security');
-      await maybeEmail(u, 'Password changed', emailShell('Password changed', `<p>Hi ${escHtml(u.fullName)}, your password was successfully changed.</p>`), { important: true });
       return ok({ ok: true, token: sign(u) });
     }
 
@@ -1013,10 +971,6 @@ exports.handler = async (event) => {
       const ref = refNum();
       await addTx(u.id, { id: rid('t_'), ref, type: 'credit', amount: amt, party: BRAND_NAME + ' Admin', note: note || 'Deposit from ' + BRAND_NAME, date: Date.now(), status: 'success' });
       await notify(u.id, 'Account funded', `Your account has been credited with ${money(amt)}`, 'tx');
-      await maybeEmail(u, `Account funded — ${ref}`, emailShell('Account Funded', `
-        <p>Hi ${escHtml(u.fullName)},</p><p>Your account has been credited with <b>${money(amt)}</b>.</p>
-        <p>Reference: <b>${ref}</b><br>Balance: <b>${money(u.balance)}</b></p>
-      `), { important: true });
       await addAudit({ action: 'admin_fund', adminId: me.id, userId: u.id, amount: amt, ref, ts: Date.now() });
       return ok({ ok: true, newBalance: u.balance, ref });
     }
@@ -1040,8 +994,7 @@ exports.handler = async (event) => {
       const m = String(message).trim(); const doInApp = sendInApp !== false; const doEmail = sendEmailFlag === true;
       if (doInApp) {
         await notify(u.id, t, m, 'admin');
-        const ref = refNum();
-        await addTx(u.id, { id: rid('t_'), ref, type: 'message', amount: 0, fee: 0, total: 0, party: BRAND_NAME, note: m, bankMessage: m, title: t, date: Date.now(), status: 'success' });
+        await addTx(u.id, { id: rid('t_'), ref: refNum(), type: 'message', amount: 0, fee: 0, total: 0, party: BRAND_NAME, note: m, bankMessage: m, title: t, date: Date.now(), status: 'success' });
       }
       if (doEmail && u.email) await sendEmail(u.email, t, emailShell(t, `<p>${escHtml(m)}</p>`), m);
       await addAudit({ action: 'message_user', adminId: me.id, userId: u.id, email: doEmail, ts: Date.now() });
@@ -1056,59 +1009,30 @@ exports.handler = async (event) => {
       return ok({ ok: true, emailNotifications: u.emailNotifications });
     }
 
-    /* ---- NEW: admin per-user TOTP toggle ---- */
     if (path === '/admin/user-totp-toggle' && method === 'POST') {
       const me = authUser(event); if (!isAdmin(me)) return err('Admin only', 403);
       const { userId, enabled } = body;
       const u = byId.get(userId); if (!u) return err('User not found', 404);
       const want = !!enabled;
       if (want) {
-        // Enable 2FA for this user: generate secret + backup codes, mark pending,
-        // and send the user the setup details via notification + email.
         if (u.totpEnabled) return ok({ ok: true, enabled: true, alreadyEnabled: true });
         const secret = generateTotpSecret();
         const backupCodes = generateBackupCodes(10);
         u.totpSecret = secret;
         u.totpBackupCodes = backupCodes.map(c => bcrypt.hashSync(c, 8));
         u.totpPendingBackupCodesPlain = backupCodes;
-        u.totpEnabled = true;
-        u.totpPending = false;
-        u.totpVerifiedAt = Date.now();
-        u.totpAdminForced = true;
+        u.totpEnabled = true; u.totpPending = false; u.totpVerifiedAt = Date.now(); u.totpAdminForced = true;
         await saveUser(u);
         const uri = otpauthUri(u.email, secret, BRAND_NAME);
-        await notify(u.id, 'Authenticator enabled by admin',
-          'Two-factor authentication has been enabled on your account. Open your authenticator app and add the setup key sent to your email, or ask support for it.',
-          'security');
-        if (u.email) {
-          await sendEmail(u.email, BRAND_NAME + ' — Authenticator enabled',
-            emailShell('Authenticator Enabled', `
-              <p>Hi ${escHtml(u.fullName)},</p>
-              <p>Two-factor authentication has been enabled on your account by an administrator.</p>
-              <p><b>Setup key (manual entry in your authenticator app):</b></p>
-              <div style="font-size:20px;font-weight:800;letter-spacing:2px;text-align:center;color:#0b3d91;padding:14px;background:#f4f8ff;border-radius:12px;font-family:monospace">${escHtml(secret)}</div>
-              <p style="font-size:12px;color:#5a6b86;word-break:break-all">URI: ${escHtml(uri)}</p>
-              <p><b>Backup codes</b> (each usable once — store safely):</p>
-              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0">
-                ${backupCodes.map(c => `<div style="background:#fff;border:1px solid #eef4fd;border-radius:10px;padding:10px;font-family:monospace;font-weight:800;text-align:center;color:#0b3d91">${escHtml(c)}</div>`).join('')}
-              </div>
-              <p>You will be asked for a 6-digit code from your authenticator app the next time you log in.</p>
-            `), `Authenticator enabled. Setup key: ${secret}. Backup codes: ${backupCodes.join(', ')}`);
-        }
+        await notify(u.id, 'Authenticator enabled by admin', 'Two-factor authentication has been enabled on your account.', 'security');
+        if (u.email) await sendEmail(u.email, BRAND_NAME + ' — Authenticator enabled', emailShell('Authenticator Enabled', `<p>Hi ${escHtml(u.fullName)}, two-factor authentication has been enabled by an administrator.</p><p>Setup key: <b>${escHtml(secret)}</b></p>`), `Setup key: ${secret}`);
         await addAudit({ action: 'admin_totp_enable', adminId: me.id, userId: u.id, ts: Date.now() });
         return ok({ ok: true, enabled: true, secret, backupCodes, otpauthUri: uri });
       } else {
         delete u.totpSecret; delete u.totpBackupCodes; delete u.totpEnabled;
-        delete u.totpPending; delete u.totpVerifiedAt; delete u.totpAdminForced;
-        delete u.totpPendingBackupCodesPlain;
+        delete u.totpPending; delete u.totpVerifiedAt; delete u.totpAdminForced; delete u.totpPendingBackupCodesPlain;
         await saveUser(u);
-        await notify(u.id, 'Authenticator disabled by admin',
-          'Two-factor authentication has been disabled on your account by an administrator.', 'security');
-        if (u.email) {
-          await sendEmail(u.email, BRAND_NAME + ' — Authenticator disabled',
-            emailShell('Authenticator Disabled', `<p>Hi ${escHtml(u.fullName)}, two-factor authentication has been disabled on your account by an administrator.</p>`),
-            'Two-factor authentication has been disabled on your account by an administrator.');
-        }
+        await notify(u.id, 'Authenticator disabled by admin', 'Two-factor authentication has been disabled by an administrator.', 'security');
         await addAudit({ action: 'admin_totp_disable', adminId: me.id, userId: u.id, ts: Date.now() });
         return ok({ ok: true, enabled: false });
       }
@@ -1118,15 +1042,11 @@ exports.handler = async (event) => {
       const me = authUser(event); if (!isAdmin(me)) return err('Admin only', 403);
       const { userId, txId, fee, message, sendEmail: sendEmailFlag } = body;
       const u = byId.get(userId); if (!u) return err('User not found', 404);
-      const list = await getTx(u.id);
-      const tx = list.find(t => t.id === txId);
+      const list = await getTx(u.id); const tx = list.find(t => t.id === txId);
       if (!tx) return err('Transaction not found', 404);
       if (tx.type !== 'withdraw_pending') return err('Only pending withdrawals can be annotated', 400);
       const oldFee = Number(tx.fee || 0); const oldMsg = tx.bankMessage || '';
-      if (fee !== undefined && fee !== null && fee !== '') {
-        const f = parseFloat(fee); if (!(f >= 0)) return err('Invalid fee');
-        tx.fee = f; tx.total = Number(tx.amount || 0) + f;
-      }
+      if (fee !== undefined && fee !== null && fee !== '') { const f = parseFloat(fee); if (!(f >= 0)) return err('Invalid fee'); tx.fee = f; tx.total = Number(tx.amount || 0) + f; }
       if (message !== undefined) tx.bankMessage = String(message || '').trim();
       await saveTx(u.id, list);
       const feeChanged = Number(tx.fee || 0) !== oldFee; const msgChanged = (tx.bankMessage || '') !== oldMsg;
@@ -1137,12 +1057,7 @@ exports.handler = async (event) => {
         if (parts.length) {
           const combined = parts.join(' ');
           await notify(u.id, 'Withdrawal update', combined, 'admin');
-          if (sendEmailFlag === true && u.email) {
-            await sendEmail(u.email, 'Withdrawal update — ' + (tx.ref || ''), emailShell('Withdrawal Update', `
-              <p>Hi ${escHtml(u.fullName)},</p><p>${escHtml(combined)}</p>
-              <p>Reference: <b>${escHtml(tx.ref || '—')}</b></p>
-            `), combined);
-          }
+          if (sendEmailFlag === true && u.email) await sendEmail(u.email, 'Withdrawal update — ' + (tx.ref || ''), emailShell('Withdrawal Update', `<p>${escHtml(combined)}</p>`), combined);
         }
       }
       await addAudit({ action: 'withdrawal_note', adminId: me.id, userId: u.id, txId, fee: tx.fee, email: sendEmailFlag === true, ts: Date.now() });
@@ -1160,29 +1075,12 @@ exports.handler = async (event) => {
         u.balance = Number(u.balance) - totalDebit;
         tx.type = 'withdraw'; tx.status = 'success'; tx.total = totalDebit;
         await saveUser(u);
-        const msgSuffix = tx.bankMessage ? ` — ${tx.bankMessage}` : '';
-        await notify(u.id, 'Withdrawal approved', `Your withdrawal of ${money(tx.amount)} was approved.${msgSuffix}`, 'tx');
-        await sendEmail(u.email, `Withdrawal approved — ${tx.ref}`,
-          emailShell('Withdrawal Approved', `
-            <p>Hi ${escHtml(u.fullName)},</p><p>Your withdrawal of <b>${money(tx.amount)}</b> has been approved.</p>
-            <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px">
-              <tr><td style="padding:6px 0;color:#5a6b86">Method</td><td style="text-align:right">${escHtml(tx.party || tx.methodKey || '')}</td></tr>
-              <tr><td style="padding:6px 0;color:#5a6b86">Destination</td><td style="text-align:right">${escHtml(tx.account || '')}</td></tr>
-              <tr><td style="padding:6px 0;color:#5a6b86">Fee</td><td style="text-align:right">${money(fee)}</td></tr>
-              <tr><td style="padding:6px 0;color:#5a6b86">Total debited</td><td style="text-align:right;font-weight:700">${money(totalDebit)}</td></tr>
-              <tr><td style="padding:6px 0;color:#5a6b86">Reference</td><td style="text-align:right;font-family:monospace">${tx.ref}</td></tr>
-            </table>
-            ${tx.bankMessage ? `<p style="background:#fff4d6;padding:12px;border-radius:8px"><b>Message:</b> ${escHtml(tx.bankMessage)}</p>` : ''}
-          `), `Your withdrawal of ${money(tx.amount)} was approved. Ref: ${tx.ref}`);
+        await notify(u.id, 'Withdrawal approved', `Your withdrawal of ${money(tx.amount)} was approved.`, 'tx');
+        if (u.email) await sendEmail(u.email, `Withdrawal approved — ${tx.ref}`, emailShell('Withdrawal Approved', `<p>Your withdrawal of <b>${money(tx.amount)}</b> has been approved.</p>`), `Approved ${money(tx.amount)}`);
       } else if (action === 'reject') {
         tx.type = 'withdraw_rejected'; tx.status = 'failed';
         await notify(u.id, 'Withdrawal rejected', `Your withdrawal of ${money(tx.amount)} was rejected.`, 'tx');
-        await sendEmail(u.email, `Withdrawal rejected — ${tx.ref}`,
-          emailShell('Withdrawal Rejected', `
-            <p>Hi ${escHtml(u.fullName)},</p><p>Unfortunately your withdrawal of <b>${money(tx.amount)}</b> was rejected.</p>
-            <p>Reference: <b>${tx.ref}</b></p>
-            ${tx.bankMessage ? `<p style="background:#fff4d6;padding:12px;border-radius:8px"><b>Message:</b> ${escHtml(tx.bankMessage)}</p>` : ''}
-          `), `Your withdrawal of ${money(tx.amount)} was rejected. Ref: ${tx.ref}`);
+        if (u.email) await sendEmail(u.email, `Withdrawal rejected — ${tx.ref}`, emailShell('Withdrawal Rejected', `<p>Your withdrawal of <b>${money(tx.amount)}</b> was rejected.</p>`), `Rejected ${money(tx.amount)}`);
       } else return err('Invalid action');
       await saveTx(u.id, list);
       await addAudit({ action: 'withdrawal_' + action, adminId: me.id, userId: u.id, txId, ts: Date.now() });
@@ -1345,7 +1243,6 @@ exports.handler = async (event) => {
       return ok({ ok: true });
     }
 
-    /* ---- Admin authenticator toggle ---- */
     if (path === '/admin/totp/setup' && method === 'POST') {
       const me = authUser(event); if (!isAdmin(me)) return err('Admin only', 403);
       let adminRec = users.find(u => u.id === 'admin' || u.role === 'admin');
