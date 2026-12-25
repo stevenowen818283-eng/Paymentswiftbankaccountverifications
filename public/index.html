@@ -34,6 +34,7 @@ body{
 img{max-width:100%;display:block}
 ::selection{background:rgba(26,115,232,.2)}
 
+/* Top bar */
 .topbar{background:var(--grad);color:#fff;padding:12px clamp(12px,3vw,24px);
   display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
   box-shadow:0 6px 24px rgba(11,61,145,.28);position:sticky;top:0;z-index:30;width:100%}
@@ -43,6 +44,7 @@ img{max-width:100%;display:block}
 .userbox{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
 .userbox span{opacity:.95;font-weight:600}
 
+/* Layout */
 .container{max-width:880px;margin:0 auto;padding:0 clamp(10px,3vw,16px) 70px;width:100%}
 .admin-container{max-width:1100px;margin:0 auto;padding:0 clamp(10px,2.5vw,16px) 70px;width:100%}
 .auth-wrap{max-width:440px;margin:0 auto;padding:26px clamp(12px,4vw,16px) 70px;width:100%;animation:fadeUp .4s var(--ease)}
@@ -64,6 +66,7 @@ img{max-width:100%;display:block}
 .tab:hover{color:var(--b700)}
 .tab.active{background:#fff;color:var(--b700);box-shadow:var(--shadow-sm)}
 
+/* Forms */
 .form label{display:block;margin-bottom:12px;font-size:12.5px;font-weight:700;color:var(--muted);width:100%}
 .form input,.form select,.form textarea{width:100%;max-width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:14px;font-family:inherit;background:#fff;color:var(--ink);outline:none;transition:.18s var(--ease);-webkit-appearance:none;appearance:none}
 .form select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235a6b86' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
@@ -72,6 +75,7 @@ img{max-width:100%;display:block}
 @media(max-width:540px){.grid2{grid-template-columns:1fr}}
 .error{display:none;color:var(--red);font-size:12.5px;margin:4px 0 10px;background:var(--red-bg);padding:10px 12px;border-radius:10px;font-weight:600}
 
+/* Buttons */
 .btn{border:none;border-radius:var(--radius-sm);padding:10px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--b100);color:var(--b700);transition:.18s var(--ease);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent;max-width:100%}
 .btn:hover{filter:brightness(.97);transform:translateY(-1px)}
 .btn:active{transform:translateY(0) scale(.98)}
@@ -86,6 +90,7 @@ img{max-width:100%;display:block}
 .btn.success{background:var(--green-bg);color:var(--green)}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
+/* Balance card */
 .balance-card{background:var(--grad);color:#fff;border-radius:var(--radius-lg);padding:clamp(18px,4vw,24px);margin:16px 0;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;width:100%}
 .balance-card::before{content:'';position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);top:-140px;right:-100px;pointer-events:none}
 .balance-card::after{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07);bottom:-100px;left:-60px;pointer-events:none}
@@ -102,6 +107,7 @@ img{max-width:100%;display:block}
 .bc-acct b{font-weight:700;font-family:ui-monospace,monospace;word-break:break-all}
 .bc-acct .btn.tiny{background:rgba(255,255,255,.22);color:#fff}
 
+/* Action grid */
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;width:100%}
 @media(max-width:560px){.actions{grid-template-columns:repeat(2,1fr)}}
 .act{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;color:var(--b700);transition:.2s var(--ease);box-shadow:var(--shadow-sm);min-width:0;width:100%}
@@ -109,6 +115,7 @@ img{max-width:100%;display:block}
 .act:hover{border-color:var(--b500);transform:translateY(-2px);box-shadow:0 10px 22px rgba(11,61,145,.14)}
 .muted{color:var(--muted);font-size:12.5px;margin-bottom:12px;line-height:1.6}
 
+/* Transactions */
 .tx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line-2);animation:fadeUp .25s var(--ease);cursor:pointer;transition:.15s;width:100%}
 .tx:hover{background:var(--b50);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:10px}
 .tx:last-child{border-bottom:none}
@@ -123,12 +130,14 @@ img{max-width:100%;display:block}
 .tx-amt.in{color:var(--green)}.tx-amt.out{color:var(--red)}
 .empty{text-align:center;padding:26px 10px;color:var(--muted);font-size:13px}
 
+/* Stats */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0;width:100%}
 @media(max-width:680px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow-sm);min-width:0;width:100%}
 .stat .k{font-size:10.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat .v{font-size:20px;font-weight:800;margin-top:5px;color:var(--b700);letter-spacing:-.4px;word-break:break-all}
 
+/* Tables */
 .tablewrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);background:#fff;max-width:100%;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
 th{text-align:left;padding:10px 12px;background:var(--b100);color:var(--b700);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:800;white-space:nowrap}
@@ -140,19 +149,23 @@ td.num{font-weight:800;white-space:nowrap}
 .pill.frozen,.pill.failed{background:var(--red-bg);color:var(--red)}
 .pill.pending{background:var(--yellow-bg);color:var(--yellow-ink)}
 
+/* KV */
 .kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-2);font-size:13px}
 .kv:last-child{border-bottom:none}
 .kv .k{color:var(--muted);font-weight:600;flex-shrink:0}
 .kv .v{font-weight:700;text-align:right;word-break:break-word;min-width:0}
 
+/* Toast */
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--b950);color:#fff;padding:12px 18px;border-radius:13px;font-size:13px;font-weight:600;box-shadow:var(--shadow-xl);transition:transform .32s var(--ease);z-index:99;max-width:90vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 .toast.err{background:var(--red)}.toast.ok{background:#0f7a45}
 
+/* Notices */
 .notice{background:var(--yellow-bg);border:1px solid #ffe08a;border-radius:var(--radius-sm);padding:12px 14px;font-size:12.5px;line-height:1.6;color:#5c4400;margin-bottom:14px}
 .notice.info{background:var(--b100);border-color:#c6d8f5;color:var(--b700)}
 .notice.success{background:var(--green-bg);border-color:#a8dabc;color:#0f5c34}
 
+/* Modals */
 .modal-back{position:fixed;inset:0;background:rgba(8,42,94,.55);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:14px;z-index:80;animation:fadeIn .22s ease;overflow-y:auto}
 .modal{background:#fff;border-radius:var(--radius-lg);padding:22px;max-width:440px;width:100%;box-shadow:var(--shadow-xl);animation:pop .3s var(--ease);max-height:92vh;overflow-y:auto}
 .modal h3{font-size:17px;margin-bottom:8px;font-weight:800;letter-spacing:-.2px}
@@ -160,6 +173,7 @@ td.num{font-weight:800;white-space:nowrap}
 .modal-actions{display:flex;gap:8px;margin-top:6px}
 .modal-actions .btn{flex:1}
 
+/* Receipt */
 .receipt{background:#fff;border-radius:var(--radius-lg);max-width:430px;width:100%;box-shadow:var(--shadow-xl);animation:pop .32s var(--ease);overflow:hidden;max-height:92vh;display:flex;flex-direction:column}
 .receipt-head{background:var(--grad);color:#fff;padding:20px;position:relative;overflow:hidden}
 .receipt-head::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08);top:-90px;right:-70px}
@@ -190,11 +204,13 @@ td.num{font-weight:800;white-space:nowrap}
 .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0f9d58;margin-right:6px;animation:pulse 1.6s infinite}
 .live-dot.offline{background:#d93025}
 
+/* Amount */
 .amount-wrap{position:relative;display:block;width:100%}
 .amount-wrap::before{content:'$';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:800;color:var(--b700);pointer-events:none;z-index:1}
 .amount-wrap input{padding-left:26px;font-weight:700;font-size:15px}
 .amount-display{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:-6px;margin-bottom:10px}
 
+/* Method items (user facing) */
 .method-item{display:flex;align-items:center;gap:10px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;transition:.18s var(--ease);position:relative;width:100%}
 .method-item .mi-logo{width:34px;height:34px;border-radius:9px;background:#f4f8ff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .method-item .mi-logo img{width:100%;height:100%;object-fit:contain}
@@ -222,12 +238,14 @@ td.num{font-weight:800;white-space:nowrap}
 .admin-method-extra .extra-field-row input[type="checkbox"]{width:15px!important;height:15px!important;margin:0!important;padding:0!important;flex-shrink:0;accent-color:var(--green)}
 .admin-method-extra .extra-field-row .row-del{width:26px;height:26px;min-width:26px;font-size:12px}
 
+/* Channel rows */
 .channel-row{display:flex;gap:7px;margin-bottom:8px;flex-wrap:wrap;align-items:center;background:var(--b50);padding:10px;border-radius:11px;width:100%}
 .channel-row input[type="text"],.channel-row select{padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:12px;font-family:inherit;background:#fff;outline:none;min-width:0;flex:1}
 .channel-row .chk{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--muted);flex-shrink:0}
 .channel-row input[type="checkbox"]{width:15px;height:15px;margin:0}
 .channel-row .row-del{width:28px;height:28px;font-size:13px}
 
+/* Chat */
 .chat-box{display:flex;flex-direction:column;height:440px;max-height:65vh;width:100%}
 .chat-status{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--b50);border-radius:10px;font-size:12px;font-weight:700;margin-bottom:8px}
 .chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;background:#fbfdff;border-radius:12px;border:1px solid var(--line);padding:11px}
@@ -248,15 +266,18 @@ td.num{font-weight:800;white-space:nowrap}
 .chat-conv-item .ci-meta{text-align:right;flex-shrink:0}
 .chat-conv-item .ci-unread{background:var(--red);color:#fff;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:9px;display:inline-block;margin-top:3px}
 
+/* Saved methods */
 .saved-method{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;background:#fff;width:100%}
 .saved-method .sm-info{flex:1;min-width:0}
 .saved-method .sm-name{font-size:13px;font-weight:700}
 .saved-method .sm-detail{font-size:11px;color:var(--muted);margin-top:2px;word-break:break-word}
 
+/* OTP */
 .otp-inputs{display:flex;gap:6px;justify-content:center;margin:12px 0;flex-wrap:nowrap;width:100%}
 .otp-input{flex:1;max-width:46px;aspect-ratio:1/1.15;min-width:0;text-align:center;font-size:20px;font-weight:800;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;outline:none;color:var(--b700)}
 .otp-input:focus{border-color:var(--b500);box-shadow:0 0 0 4px rgba(26,115,232,.14)}
 
+/* Toggle */
 .toggle{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
 .toggle input{opacity:0;width:0;height:0}
 .toggle .slider{position:absolute;cursor:pointer;inset:0;background:#c6d8f5;border-radius:24px;transition:.25s}
@@ -266,6 +287,7 @@ td.num{font-weight:800;white-space:nowrap}
 .toggle-row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;font-weight:600;width:100%}
 .toggle-row label{margin:0;font-weight:600;color:var(--ink);cursor:pointer;flex:1;min-width:0}
 
+/* TOTP */
 .totp-box{background:var(--b50);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;margin:12px 0;width:100%}
 .totp-box .tb-code{font-family:ui-monospace,monospace;font-size:clamp(14px,4vw,18px);font-weight:800;letter-spacing:1.5px;color:var(--b700);word-break:break-all;padding:11px;background:#fff;border-radius:10px;border:1px dashed var(--line);margin:9px 0}
 .totp-box .tb-steps{text-align:left;font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
@@ -273,6 +295,7 @@ td.num{font-weight:800;white-space:nowrap}
 .backup-codes{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:10px 0;width:100%}
 .backup-codes .bc-code{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px;font-family:ui-monospace,monospace;font-size:13px;font-weight:800;text-align:center;color:var(--b700);word-break:break-all}
 
+/* Landing */
 .landing{min-height:100vh;width:100%;overflow-x:hidden}
 .landing-nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line);padding:11px clamp(12px,3vw,26px);display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
 .landing-nav .logo{color:var(--b700)}
@@ -355,9 +378,10 @@ td.num{font-weight:800;white-space:nowrap}
 
 const API = '/api';
 const BRAND_NAME = 'Payment Swift Bank';
-const POLL_MS = 4000;
-const CHAT_POLL_MS = 2500;
-const ADMIN_CHAT_POLL_MS = 1500;
+const POLL_MS = 2000;
+const CHAT_POLL_MS = 1200;
+const ADMIN_CHAT_POLL_MS = 1000;
+const ADMIN_POLL_MS = 2000;
 
 const COUNTRIES = ['Afghanistan','Albania','Algeria','Andorra','Angola','Argentina','Armenia','Australia','Austria','Azerbaijan','Bahamas','Bahrain','Bangladesh','Barbados','Belarus','Belgium','Belize','Benin','Bhutan','Bolivia','Bosnia and Herzegovina','Botswana','Brazil','Brunei','Bulgaria','Burkina Faso','Burundi','Cambodia','Cameroon','Canada','Cape Verde','Central African Republic','Chad','Chile','China','Colombia','Comoros','Congo','Costa Rica','Croatia','Cuba','Cyprus','Czech Republic','Denmark','Djibouti','Dominica','Dominican Republic','Ecuador','Egypt','El Salvador','Equatorial Guinea','Eritrea','Estonia','Eswatini','Ethiopia','Fiji','Finland','France','Gabon','Gambia','Georgia','Germany','Ghana','Greece','Grenada','Guatemala','Guinea','Guinea-Bissau','Guyana','Haiti','Honduras','Hungary','Iceland','India','Indonesia','Iran','Iraq','Ireland','Israel','Italy','Jamaica','Japan','Jordan','Kazakhstan','Kenya','Kiribati','Kuwait','Kyrgyzstan','Laos','Latvia','Lebanon','Lesotho','Liberia','Libya','Liechtenstein','Lithuania','Luxembourg','Madagascar','Malawi','Malaysia','Maldives','Mali','Malta','Marshall Islands','Mauritania','Mauritius','Mexico','Micronesia','Moldova','Monaco','Mongolia','Montenegro','Morocco','Mozambique','Myanmar','Namibia','Nauru','Nepal','Netherlands','New Zealand','Nicaragua','Niger','Nigeria','North Korea','North Macedonia','Norway','Oman','Pakistan','Palau','Palestine','Panama','Papua New Guinea','Paraguay','Peru','Philippines','Poland','Portugal','Qatar','Romania','Russia','Rwanda','Saint Kitts and Nevis','Saint Lucia','Saint Vincent and the Grenadines','Samoa','San Marino','Sao Tome and Principe','Saudi Arabia','Senegal','Serbia','Seychelles','Sierra Leone','Singapore','Slovakia','Slovenia','Solomon Islands','Somalia','South Africa','South Korea','South Sudan','Spain','Sri Lanka','Sudan','Suriname','Sweden','Switzerland','Syria','Taiwan','Tajikistan','Tanzania','Thailand','Timor-Leste','Togo','Tonga','Trinidad and Tobago','Tunisia','Turkey','Turkmenistan','Tuvalu','Uganda','Ukraine','United Arab Emirates','United Kingdom','United States','Uruguay','Uzbekistan','Vanuatu','Vatican City','Venezuela','Vietnam','Yemen','Zambia','Zimbabwe'];
 
@@ -413,7 +437,7 @@ let adminTab = 'overview';
 let adminChatConvId = null;
 let recipientPreview = null;
 let lastReceipt = null;
-let pollTimer = null, chatPollTimer = null, adminChatTimer = null;
+let pollTimer = null, chatPollTimer = null, adminChatTimer = null, adminDataTimer = null;
 let seenNotifIds = new Set(), seenChatMsgIds = new Set();
 let notifPermissionAsked = false;
 let selectedWithdrawMethod = null;
@@ -422,6 +446,8 @@ let adminChatPolling = false;
 let adminLastConvIds = '';
 let adminThreadLastMsgId = '';
 let _sigPanel = '';
+let _lastRenderedUserKey = '';
+let _lastRenderedAdminKey = '';
 
 const _escCache = new Map();
 function esc(s) {
@@ -465,6 +491,14 @@ function trapFocus(container) {
   container._cleanupFocus = () => { container.removeEventListener('keydown', onKey); if (prev && prev.focus) try { prev.focus(); } catch (_) {} };
 }
 function isModalOpen() { return !!document.querySelector('.modal-back'); }
+function isUserTyping() {
+  const ae = document.activeElement;
+  if (!ae) return false;
+  const tag = ae.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (ae.isContentEditable) return true;
+  return false;
+}
 
 async function api(path, opts = {}) {
   const res = await fetch(API + path, {
@@ -512,6 +546,7 @@ function forceLogout() {
   seenNotifIds.clear(); seenChatMsgIds.clear();
   _sigPanel = ''; adminChatPolling = false;
   adminLastConvIds = ''; adminThreadLastMsgId = '';
+  _lastRenderedUserKey = ''; _lastRenderedAdminKey = '';
   render();
 }
 
@@ -526,6 +561,9 @@ function pushBrowserNotif(title, body) {
   try { if ('Notification' in window && Notification.permission === 'granted') { const n = new Notification(title, { body }); n.onclick = () => { window.focus(); n.close(); }; } } catch (_) {}
 }
 
+/* ==========================================================================
+ * AUTO REFRESH — User side
+ * ========================================================================== */
 function startPolling() {
   stopPolling();
   if (!user || user.role === 'admin') return;
@@ -538,13 +576,21 @@ function startPolling() {
       const newNotifs = (d.notifications || []).filter(n => !seenNotifIds.has(n.id));
       const newTxs = (d.transactions || []).length !== (transactions || []).length;
       const balChanged = Number(d.user.balance) !== Number(user.balance);
+      const methodsChanged = JSON.stringify(d.user.savedMethods || []) !== JSON.stringify(user.savedMethods || []);
       d.notifications.forEach(n => seenNotifIds.add(n.id));
-      if (newNotifs.length) { newNotifs.forEach(n => pushBrowserNotif(n.title, n.message)); toast(newNotifs[0].title + ': ' + newNotifs[0].message, 'ok'); }
-      if (newNotifs.length || newTxs || balChanged) {
+      if (newNotifs.length) {
+        newNotifs.forEach(n => pushBrowserNotif(n.title, n.message));
+        toast(newNotifs[0].title + ': ' + newNotifs[0].message, 'ok');
+      }
+      const changed = newNotifs.length || newTxs || balChanged || methodsChanged ||
+        d.user.status !== user.status || d.user.hasPin !== user.hasPin ||
+        d.user.hasAuthenticator !== user.hasAuthenticator || d.user.fullName !== user.fullName;
+      if (changed) {
         user = d.user; transactions = d.transactions; notifications = d.notifications;
         sessions = d.sessions || sessions;
         if (d.settings) settings = d.settings;
-        if (!isModalOpen()) render();
+        if (!isModalOpen() && !isUserTyping()) render();
+        else renderPanel(false);
       }
     } catch (e) { if (e.status === 401 || e.status === 404) forceLogout(); }
   }, POLL_MS);
@@ -565,17 +611,84 @@ function startPolling() {
     } catch (e) { if (e.status === 401 || e.status === 404) forceLogout(); }
   }, CHAT_POLL_MS);
 }
+
+/* ==========================================================================
+ * AUTO REFRESH — Admin side
+ * ========================================================================== */
+function startAdminDataPoll() {
+  if (adminDataTimer) return;
+  adminDataTimer = setInterval(async () => {
+    if (!token || !user || user.role !== 'admin' || document.hidden) return;
+    await refreshAdminDataQuietly();
+  }, ADMIN_POLL_MS);
+  refreshAdminDataQuietly();
+}
+
+async function refreshAdminDataQuietly() {
+  if (!token || !user || user.role !== 'admin') return;
+  try {
+    const [u, s, t, a, st] = await Promise.all([
+      api('/admin/users'), api('/admin/stats'),
+      api('/admin/transactions'), api('/admin/audit'), api('/admin/settings')
+    ]);
+    const oldSig = _lastRenderedAdminKey;
+    adminUsers = u; adminStats = s; adminTransactions = t; adminAudit = a; adminSettings = st;
+    const newSig = JSON.stringify([
+      adminTab,
+      adminUsers.length,
+      JSON.stringify(adminUsers.map(x => [x.id, x.balance, x.status, x.hasAuthenticator, x.emailNotifications, x.withdrawalRestricted])),
+      JSON.stringify(adminStats || {}),
+      adminTransactions.length,
+      adminTransactions[0] && adminTransactions[0].id,
+      adminTransactions[0] && adminTransactions[0].status,
+      adminAudit.length,
+      adminSelected && adminSelected.id,
+      adminSelected && adminSelectedTransactions ? adminSelectedTransactions.length : 0,
+      JSON.stringify(adminSettings && adminSettings.methods ? adminSettings.methods.length : 0)
+    ]);
+    if (newSig !== oldSig) {
+      _lastRenderedAdminKey = newSig;
+      if (!isModalOpen() && !isUserTyping()) {
+        render();
+        if (adminTab === 'chat') loadAdminChatConvs();
+      }
+    }
+  } catch (e) {
+    if (e.status === 401 || e.status === 404) forceLogout();
+  }
+}
+
 function stopPolling() {
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
   if (adminChatTimer) { clearInterval(adminChatTimer); adminChatTimer = null; }
+  if (adminDataTimer) { clearInterval(adminDataTimer); adminDataTimer = null; }
   adminChatPolling = false;
 }
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
-  if (user && user.role !== 'admin' && token) { clearInterval(pollTimer); pollTimer = null; startPolling(); }
-  if (user && user.role === 'admin' && token && adminTab === 'chat') pollAdminChatNow();
+  if (user && user.role !== 'admin' && token) {
+    clearInterval(pollTimer); pollTimer = null;
+    clearInterval(chatPollTimer); chatPollTimer = null;
+    startPolling();
+  }
+  if (user && user.role === 'admin' && token) {
+    refreshAdminDataQuietly();
+    if (adminTab === 'chat') pollAdminChatNow();
+  }
+});
+
+window.addEventListener('focus', () => {
+  if (user && user.role !== 'admin' && token) {
+    clearInterval(pollTimer); pollTimer = null;
+    clearInterval(chatPollTimer); chatPollTimer = null;
+    startPolling();
+  }
+  if (user && user.role === 'admin' && token) {
+    refreshAdminDataQuietly();
+    if (adminTab === 'chat') pollAdminChatNow();
+  }
 });
 
 function startAdminChatPoll() {
@@ -615,7 +728,7 @@ async function boot() {
       sessions = d.sessions || [];
       if (d.settings) settings = d.settings;
       (notifications || []).forEach(n => seenNotifIds.add(n.id));
-      if (user.role === 'admin') { await loadAdminData(); startAdminChatPoll(); }
+      if (user.role === 'admin') { await loadAdminData(); startAdminChatPoll(); startAdminDataPoll(); }
     } catch { token = null; localStorage.removeItem('psb_token'); }
   }
   render();
@@ -1009,7 +1122,7 @@ async function finishLogin(d) {
   if (me.settings) settings = me.settings;
   (notifications || []).forEach(n => seenNotifIds.add(n.id));
   panel = null; pendingReg = null;
-  if (user.role === 'admin') { await loadAdminData(); startAdminChatPoll(); }
+  if (user.role === 'admin') { await loadAdminData(); startAdminChatPoll(); startAdminDataPoll(); }
   render();
   if (user.role !== 'admin') { requestNotifPermission(); startPolling(); }
   toast('Welcome back, ' + user.fullName.split(' ')[0] + '!');
@@ -1374,14 +1487,10 @@ function bindWithdraw() {
     askPin('Confirm Withdrawal', async pin => {
       const d = await api('/withdraw', { method: 'POST', body: { amount, methodKey, account, dest: account, pin, method: meta.name, fields, saveMethod } });
       if (d.user) user = d.user;
-      else { const me = await api('/me'); user = me.user; }
       const me2 = await api('/me');
       user = me2.user; transactions = me2.transactions; notifications = me2.notifications || notifications;
       toast(d.status === 'pending' ? 'Withdrawal submitted — processing' : 'Withdrawal completed');
-      if (d.savedMethod) {
-        toast('Method saved for next time');
-        _sigPanel='';
-      }
+      if (d.savedMethod) { toast('Method saved for next time'); _sigPanel=''; }
       render();
       if (panel === 'withdraw') renderPanel(true);
     });
@@ -1689,7 +1798,7 @@ function adminHTML() {
   else if (adminTab === 'settings') content = adminSettingsView();
   else if (adminTab === 'security') content = adminSecurityView();
   return `<header class="topbar"><div class="logo"><span class="logo-mark">P</span>${BRAND_NAME} Admin</div>
-    <div class="userbox"><span>Administrator</span><button class="btn ghost" id="logoutBtn">Logout</button></div></header>
+    <div class="userbox"><span>Administrator · <span class="live-dot"></span>Auto-refresh</span><button class="btn ghost" id="logoutBtn">Logout</button></div></header>
   <main class="admin-container">${tabBar}${content}</main>`;
 }
 function adminOverview() {
@@ -2154,27 +2263,16 @@ function bindAdmin() {
 
   const sf = document.getElementById('settingsForm');
   if (sf) {
-    // EVENT DELEGATION — delete field / delete method / add field always works
     sf.addEventListener('click', (ev) => {
-      const t = ev.target.closest('button');
-      if (!t) return;
+      const t = ev.target.closest('button'); if (!t) return;
       if (t.hasAttribute('data-del-ef')) {
-        ev.preventDefault();
-        const r = t.closest('.extra-field-row');
-        if (r) r.remove();
-        return;
+        ev.preventDefault(); const r = t.closest('.extra-field-row'); if (r) r.remove(); return;
       }
       if (t.hasAttribute('data-del-method')) {
-        ev.preventDefault();
-        const item = t.closest('.admin-method-card');
-        if (item) item.remove();
-        return;
+        ev.preventDefault(); const item = t.closest('.admin-method-card'); if (item) item.remove(); return;
       }
       if (t.hasAttribute('data-del-channel')) {
-        ev.preventDefault();
-        const r = t.closest('.channel-row');
-        if (r) r.remove();
-        return;
+        ev.preventDefault(); const r = t.closest('.channel-row'); if (r) r.remove(); return;
       }
       if (t.hasAttribute('data-add-ef')) {
         ev.preventDefault();
