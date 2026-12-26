@@ -1111,7 +1111,7 @@ async function onLoginTotp(e) {
   try {
     const d = await api('/login', { method: 'POST', body: { email: pendingReg.email, password: pendingReg.password, code } });
     await finishLogin(d);
-  } catch (err) { showError('loginTotpError', err.message); }
+  } catch (err) { showError('loginTotpError', err.message === 'HTTP 401' ? 'Invalid authenticator code' : err.message); }
 }
 async function finishLogin(d) {
   token = d.token; localStorage.setItem('psb_token', token);
