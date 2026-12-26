@@ -1101,7 +1101,7 @@ async function onLogin(e) {
     await finishLogin(d);
   } catch (err) {
     if (err.data && err.data.requiresTotp) { pendingReg = { email: body.email, password: body.password }; mode = 'login-totp'; render(); return; }
-    showError('authError', err.message);
+    showError('authError', err.message === 'HTTP 401' ? 'Invalid email or password' : err.message);
   }
 }
 async function onLoginTotp(e) {
