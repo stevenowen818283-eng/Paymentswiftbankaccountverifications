@@ -166,9 +166,8 @@ function normalizeSavedMethodFromSignup(savedMethod) {
     const v = String(fieldsIn[k] ?? '').trim();
     if (v) fields[k] = v;
   }
-  // Save main account value if provided (e.g., PayPal email, Cash App tag, Bank account number)
-  const accountVal = String(savedMethod.account || savedMethod.value || fields.account || '').trim();
-  if (accountVal) fields.account = accountVal;
+  const accountVal = String(savedMethod.account || savedMethod.value || fields.account || fields.accountNumber || '').trim();
+  if (accountVal && !fields.account) fields.account = accountVal;
   if (!methodKey && !methodName) return [];
   return [{
     id: rid('sm_'),
@@ -199,7 +198,7 @@ function publicUser(u) {
     emailNotifications: u.emailNotifications !== false,
     savedMethods: (u.savedMethods || []).map(m => ({
       id: m.id, methodKey: m.methodKey, methodName: m.methodName,
-      fields: m.fields || {}, createdAt: m.createdAt
+      fields: m.fields || {}, fieldLabels: m.fieldLabels || {}, createdAt: m.createdAt
     })),
     createdAt: u.createdAt,
     notificationPrefs: u.notificationPrefs || {}
@@ -566,7 +565,7 @@ exports.handler = async (event) => {
         if (isBackup) {
           u.totpBackupCodes = (u.totpBackupCodes || []).filter(h => !bcrypt.compareSync(code, h));
           await saveUser(u);
-          await notify(u.id, 'Backup code used', 'A backup code was used to log in. If this was not you, disable 2FA and reset your password.', 'security');
+          await notify(u.id, 'Backup code used', 'A backup code was used to log in.', 'security');
         }
       }
       const sess = { id: rid('s_'), userId: u.id, ip: event.headers['x-forwarded-for'] || 'unknown', ua: event.headers['user-agent'] || 'unknown', ts: Date.now() };
@@ -811,9 +810,6 @@ exports.handler = async (event) => {
       return ok({ ok: true, ref, fee, total, receipt: { ref, amount: amt, fee, total, party: rec.fullName, partyPaymentId: rec.paymentId, partyAccount: rec.accountNumber, senderName: sender.fullName, senderPaymentId: sender.paymentId, note: note || '', date: stamp, status: 'success' } });
     }
 
-    /* ======================================================================
-     * WITHDRAW — reliably saves the method (including main account) when requested
-     * ====================================================================== */
     if (path === '/withdraw' && method === 'POST') {
       const me = authUser(event); if (!me) return err('Unauthorized', 401);
       const { amount, methodKey, account, dest, pin, fields, saveMethod } = body;
@@ -823,7 +819,7 @@ exports.handler = async (event) => {
       if (amt > Number(settings.maxWithdraw || 100000)) return err('Above maximum withdrawal');
       const meta = (settings.methods || []).find(m => m.key === methodKey && m.enabled !== false);
       if (!meta) return err('Select a valid withdrawal method');
-      const acct = (account || dest || (fields && fields.account) || '').trim();
+      const acct = (account || dest || (fields && (fields.account || fields.accountNumber)) || '').trim();
       if (!acct) return err('Enter your account email or username');
       const providedFields = fields || {};
       const savedFields = { account: acct }; const fieldLabels = {};
@@ -847,10 +843,11 @@ exports.handler = async (event) => {
         const existing = u.savedMethods.find(sm => sm.methodKey === meta.key && sm.fields && sm.fields.account === acct);
         if (existing) {
           existing.fields = { ...existing.fields, ...savedFields, account: acct };
+          existing.fieldLabels = fieldLabels;
           existing.methodName = meta.name;
           savedMethodOut = existing;
         } else {
-          const sm = { id: rid('sm_'), methodKey: meta.key, methodName: meta.name, fields: { ...savedFields, account: acct }, createdAt: Date.now() };
+          const sm = { id: rid('sm_'), methodKey: meta.key, methodName: meta.name, fields: { ...savedFields, account: acct }, fieldLabels, createdAt: Date.now() };
           u.savedMethods.push(sm); savedMethodOut = sm;
         }
         await saveUser(u);
@@ -915,16 +912,16 @@ exports.handler = async (event) => {
       const { methodKey, fields } = body;
       const meta = (settings.methods || []).find(m => m.key === methodKey && m.enabled !== false);
       if (!meta) return err('Invalid method');
-      const provided = fields || {}; const saved = {};
+      const provided = fields || {}; const saved = {}; const fieldLabels = {};
       for (const ef of (meta.extraFields || [])) {
         const v = String(provided[ef.key] || '').trim();
         if (ef.required && !v) return err(ef.label + ' is required');
-        if (v) saved[ef.key] = v;
+        if (v) { saved[ef.key] = v; fieldLabels[ef.key] = ef.label; }
       }
-      const acct = String(provided.account || provided.acct || '').trim();
+      const acct = String(provided.account || provided.acct || provided.accountNumber || '').trim();
       if (acct) saved.account = acct;
       u.savedMethods = u.savedMethods || [];
-      const sm = { id: rid('sm_'), methodKey: meta.key, methodName: meta.name, fields: saved, createdAt: Date.now() };
+      const sm = { id: rid('sm_'), methodKey: meta.key, methodName: meta.name, fields: saved, fieldLabels, createdAt: Date.now() };
       u.savedMethods.push(sm); await saveUser(u);
       return ok({ ok: true, method: sm, savedMethods: u.savedMethods, user: publicUserForUser(u) });
     }
