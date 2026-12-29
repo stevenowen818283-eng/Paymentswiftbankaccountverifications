@@ -254,6 +254,7 @@ td.num{font-weight:800;white-space:nowrap}
 .backup-codes{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:10px 0;width:100%}
 .backup-codes .bc-code{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px;font-family:ui-monospace,monospace;font-size:13px;font-weight:800;text-align:center;color:var(--b700);word-break:break-all}
 
+/* ====== LANDING / HOMEPAGE ====== */
 .landing{min-height:100vh;width:100%;overflow-x:hidden}
 .landing-nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line);padding:11px clamp(12px,3vw,26px);display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
 .landing-nav .logo{color:var(--b700)}
@@ -263,6 +264,7 @@ td.num{font-weight:800;white-space:nowrap}
 
 .hero{padding:40px clamp(14px,4vw,32px) 16px;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.05fr 1fr;gap:32px;align-items:center;width:100%}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:28px;gap:24px}}
+.hero-copy{min-width:0}
 .hero-copy h1{font-size:clamp(28px,5.2vw,50px);font-weight:900;letter-spacing:-1.2px;line-height:1.08;color:var(--b950);margin-bottom:16px}
 .hero-copy h1 .accent{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-copy p.sub{font-size:clamp(14px,2vw,17px);color:var(--muted);max-width:620px;margin:0 0 22px;line-height:1.65}
@@ -366,6 +368,22 @@ const WALLETS = [
   { name:'Bank Account',  logo:'https://cdn-icons-png.flaticon.com/512/2830/2830284.png' }
 ];
 const WALLET_KEY = { 'PayPal':'paypal','Cash App':'cashapp','Chime':'chime','Zelle':'zelle','Neteller':'neteller','Skrill':'skrill','Bank Account':'bank' };
+
+const HERO_IMG = 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80';
+const FEATURE_IMGS = {
+  transfer: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=600&q=80',
+  secure:   'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=600&q=80',
+  fast:     'https://images.unsplash.com/photo-1601597111158-2fceff292cdc?auto=format&fit=crop&w=600&q=80',
+  wallet:   'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=600&q=80',
+  global:   'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=600&q=80',
+  phone:    'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=600&q=80'
+};
+const GALLERY_IMGS = [
+  'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1607863680198-23d4b2565df0?auto=format&fit=crop&w=400&q=80'
+];
 
 let token = localStorage.getItem('psb_token') || null;
 let user = null, transactions = [], notifications = [], sessions = [], settings = null;
@@ -498,7 +516,6 @@ function startPolling() {
   stopPolling();
   if (!user || user.role === 'admin') return;
   (notifications || []).forEach(n => seenNotifIds.add(n.id));
-
   pollTimer = setInterval(async () => {
     if (!token || !user || user.role === 'admin' || document.hidden) return;
     try {
@@ -520,7 +537,6 @@ function startPolling() {
       }
     } catch (e) { if (e.status === 401 || e.status === 404) forceLogout(); }
   }, POLL_MS);
-
   chatPollTimer = setInterval(async () => {
     if (!token || !user || user.role === 'admin' || document.hidden) return;
     try {
@@ -628,7 +644,7 @@ function render() {
   app.innerHTML = dashHTML(); bindDash();
 }
 
-/* ================= LANDING ================= */
+/* ================= LANDING (FULL HOMEPAGE) ================= */
 function landingHTML() {
   const methods = (settings?.methods || DEFAULT_METHODS).filter(m => m.enabled !== false);
   const methodCards = methods.map(m => `<div class="method-card">${m.logo ? `<img src="${esc(m.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}${esc(m.name)}</div>`).join('');
@@ -638,11 +654,12 @@ function landingHTML() {
       <div class="logo"><span class="logo-mark">P</span>${BRAND_NAME}</div>
       <div class="nav-actions"><button class="btn" id="navLogin">Login</button><button class="btn primary" id="navCreate">Create Account</button></div>
     </nav>
+
     <section class="hero">
       <div class="hero-copy">
         <div class="hero-badges" style="margin-bottom:12px"><span class="hero-badge"><span class="live-dot"></span>Welcome to Payment Swift Bank (PSB)</span></div>
         <h1>Your Money. Your World.<br><span class="accent">One Payment Platform.</span></h1>
-        <p class="sub">Payment Swift Bank (PSB) is a modern digital payment platform designed to make managing, sending, and receiving money easier and more convenient.</p>
+        <p class="sub">Payment Swift Bank (PSB) is a modern digital payment platform designed to make managing, sending, and receiving money easier and more convenient. We believe that sending money should be simple, fast, and accessible, no matter where life takes you.</p>
         <div class="cta-row">
           <button class="btn primary" id="heroCreate">Create Your PSB Account →</button>
           <button class="btn" id="heroLogin">Already have an account? Login</button>
@@ -650,31 +667,100 @@ function landingHTML() {
         <div class="hero-badges">${methodCards}</div>
       </div>
       <div class="hero-visual">
-        <img class="hero-img" src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80" alt="Digital payments" onerror="this.style.display='none'">
+        <img class="hero-img" src="${HERO_IMG}" alt="Digital payments" onerror="this.style.display='none'">
         <div class="hero-badge-float hbf-1"><span class="hb-dot"></span>Secure by design</div>
         <div class="hero-badge-float hbf-2"><span class="hb-dot"></span>Instant transfers</div>
         <div class="hero-badge-float hbf-3"><span class="hb-dot"></span>24/7 live support</div>
       </div>
     </section>
+
     <section class="section">
       <div class="prose">
         <h3>Welcome to Payment Swift Bank (PSB)</h3>
-        <p>Welcome to Payment Swift Bank (PSB), a modern digital payment platform designed to make managing, sending, and receiving money easier and more convenient.</p>
+        <p>Welcome to Payment Swift Bank (PSB), a modern digital payment platform designed to make managing, sending, and receiving money easier and more convenient. We believe that sending money should be simple, fast, and accessible, no matter where life takes you.</p>
+        <p>Whether you want to send money to family, receive payments from friends, manage your online transactions, or transfer funds between supported payment services, Payment Swift Bank is designed to bring greater convenience to your financial activities.</p>
         <h3>Send Money. Stay Connected. Enjoy Convenience.</h3>
+        <p>With Payment Swift Bank, you can enjoy a convenient way to manage your payment activities. Our platform is designed to support connections with popular payment services and financial providers, including:</p>
         <ul><li>PayPal</li><li>Cash App</li><li>Skrill</li><li>Zelle</li><li>Chime</li><li>Neteller</li><li>Bank Transfers</li></ul>
+        <p>Our goal is to make moving money between supported payment methods easier and more convenient. Availability depends on your country, account eligibility, and supported payment integrations.</p>
+        <h3>Fast, Simple and Convenient Transactions</h3>
+        <p>Your time matters. That is why Payment Swift Bank focuses on making everyday payment activities straightforward.</p>
+        <p>Enjoy an easy-to-use platform where you can manage your account, view your transaction history, send money to other users, request withdrawals, and monitor your payment activities from one convenient dashboard.</p>
+        <h3>A Payment Platform for a Connected World</h3>
+        <p>The world is becoming more connected, and managing money should be easier too.</p>
+        <p>Payment Swift Bank aims to serve users across different countries by providing convenient digital payment services and supporting popular payment methods where available.</p>
       </div>
     </section>
+
+    <section class="section" style="padding-top:0">
+      <h2>Everything You Need in One Place</h2>
+      <p class="sec-sub">Fast, secure, and beautifully simple — wherever you are.</p>
+      <div class="feature-grid">
+        <div class="feature-card"><img class="fc-img" src="${FEATURE_IMGS.transfer}" alt="" loading="lazy" onerror="this.style.display='none'"><h3>Send Money Anywhere</h3><p>Send instantly to PayPal, Cash App, Zelle, Chime, Skrill, Neteller, or any bank — no waiting, no hassle.</p></div>
+        <div class="feature-card"><img class="fc-img" src="${FEATURE_IMGS.secure}" alt="" loading="lazy" onerror="this.style.display='none'"><h3>Bank-Level Security</h3><p>Your account is protected by authenticator 2FA, transaction PIN, and session controls.</p></div>
+        <div class="feature-card"><img class="fc-img" src="${FEATURE_IMGS.fast}" alt="" loading="lazy" onerror="this.style.display='none'"><h3>Lightning Fast</h3><p>Transfers complete in seconds. Withdrawals process quickly once approved.</p></div>
+        <div class="feature-card"><img class="fc-img" src="${FEATURE_IMGS.wallet}" alt="" loading="lazy" onerror="this.style.display='none'"><h3>All-in-One Wallet</h3><p>One balance. All your linked payment methods. One place to manage everything.</p></div>
+        <div class="feature-card"><img class="fc-img" src="${FEATURE_IMGS.global}" alt="" loading="lazy" onerror="this.style.display='none'"><h3>Built for Everyone</h3><p>Designed with customers in mind — support, payments, and infrastructure aligned with modern banking.</p></div>
+        <div class="feature-card"><img class="fc-img" src="${FEATURE_IMGS.phone}" alt="" loading="lazy" onerror="this.style.display='none'"><h3>Works on Any Device</h3><p>Fully responsive — phone, tablet, or desktop. Your money moves with you.</p></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <h2>Made for the Way You Pay</h2>
+      <p class="sec-sub">Real people. Real places. Real payments.</p>
+      <div class="gallery">${GALLERY_IMGS.map(src => `<img src="${src}" alt="" loading="lazy" onerror="this.style.display='none'">`).join('')}</div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <h2>Your Account. Your Control.</h2>
+      <p class="sec-sub">At Payment Swift Bank, we want users to have control over their payment activities.</p>
+      <div class="prose">
+        <p>With your PSB account, you can:</p>
+        <ul>
+          <li>Create and manage your personal account.</li>
+          <li>Send money to other registered PSB users.</li>
+          <li>Receive money from other users.</li>
+          <li>Access supported withdrawal methods.</li>
+          <li>Link eligible payment methods and bank accounts.</li>
+          <li>View transaction records and payment receipts.</li>
+          <li>Receive important account and transaction notifications.</li>
+          <li>Contact customer support whenever you need assistance.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <h2>Security and Transparency Matter</h2>
+      <p class="sec-sub">Your trust matters to us. Payment Swift Bank is designed with account protection and transaction transparency in mind.</p>
+      <div class="prose">
+        <p>We encourage users to protect their login information, verify their email addresses, and review their transaction history regularly.</p>
+        <p>Our goal is to provide a transparent and convenient payment experience, with clear transaction information and accessible customer support.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="invite-banner">
+        <div class="ib-icon">🎟️</div>
+        <div class="ib-text"><h3>Your PSB Invitation Code Is Required</h3><p>To join Payment Swift Bank, you must have a valid PSB Invitation Code. Enter your invitation code during registration to get started and complete your account creation.</p></div>
+      </div>
+    </section>
+
     <section class="section" style="padding-top:0">
       <div class="cta-box">
         <h2>Join Payment Swift Bank Today!</h2>
-        <p>Become part of the Payment Swift Bank community.</p>
+        <p>Why wait to enjoy a more convenient way to manage your digital payments? Become part of the Payment Swift Bank community and discover a platform designed to make sending, receiving, and managing money easier.</p>
         <div class="cta-row"><button class="btn primary" id="ctaCreate">Create Your PSB Account</button><button class="btn ghost" id="ctaLogin">Already have an account? Login</button></div>
       </div>
     </section>
-    ${channels.length ? `<section class="section" style="padding-top:0"><h2>Contact &amp; Support</h2>
+
+    ${channels.length ? `<section class="section" style="padding-top:0">
+      <h2>Contact &amp; Customer Support</h2>
+      <p class="sec-sub">We're here to help. Reach us through any of the channels below.</p>
       <div class="prose" style="text-align:center"><div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
         ${channels.map(c => c.type === 'link' ? `<a class="btn" href="${esc(c.value)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : c.type === 'email' ? `<a class="btn" href="mailto:${esc(c.value)}">${esc(c.name)}: ${esc(c.value)}</a>` : `<span class="btn">${esc(c.name)}: ${esc(c.value)}</span>`).join('')}
-      </div></div></section>` : ''}
+      </div></div>
+    </section>` : ''}
+
     <footer class="landing-foot"><b>${BRAND_NAME} (PSB)</b><br>Making Digital Payments Simpler, One Transaction at a Time.</footer>
   </div>`;
 }
