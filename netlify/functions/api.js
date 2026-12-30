@@ -225,6 +225,7 @@ const DEFAULT_METHODS = [
   { key:'zelle',    name:'Zelle',         placeholder:'Zelle email or phone',       logo:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Zelle_logo.svg/120px-Zelle_logo.svg.png', extraFields:[] },
   { key:'bank',     name:'Bank Transfer', placeholder:'Account number',             logo:'https://cdn-icons-png.flaticon.com/512/2830/2830284.png', extraFields:[
     { key:'bankName', label:'Bank Name', required:true },
+    { key:'accountNumber', label:'Account Number', required:true },
     { key:'accountName', label:'Account Name', required:true },
     { key:'routingNumber', label:'Routing Number', required:false }
   ]},
@@ -796,8 +797,8 @@ exports.handler = async (event) => {
       sender.balance = Number(sender.balance) - total; rec.balance = Number(rec.balance) + amt;
       await Promise.all([saveUser(sender), saveUser(rec)]);
       const ref = refNum(); const stamp = Date.now();
-      const senderTx = { id: rid('t_'), ref, type: 'sent', amount: amt, fee, total, party: rec.fullName, partyPaymentId: rec.paymentId, partyAccount: rec.accountNumber, senderName: sender.fullName, senderPaymentId: sender.paymentId, note: note || '', date: stamp, status: 'success' };
-      const receiverTx = { id: rid('t_'), ref, type: 'received', amount: amt, fee: 0, total: amt, party: sender.fullName, partyPaymentId: sender.paymentId, partyAccount: sender.accountNumber, senderName: sender.fullName, senderPaymentId: sender.paymentId, note: note || '', date: stamp, status: 'success' };
+      const senderTx = { id: rid('t_'), ref, type: 'sent', amount: amt, fee, total, party: rec.fullName, partyPaymentId: rec.paymentId, partyAccount: rec.accountNumber, senderName: sender.fullName, senderPaymentId: sender.paymentId, senderAccount: sender.accountNumber, note: note || '', date: stamp, status: 'success' };
+      const receiverTx = { id: rid('t_'), ref, type: 'received', amount: amt, fee: 0, total: amt, party: sender.fullName, partyPaymentId: sender.paymentId, partyAccount: sender.accountNumber, senderName: sender.fullName, senderPaymentId: sender.paymentId, senderAccount: sender.accountNumber, note: note || '', date: stamp, status: 'success' };
       await Promise.all([
         addTx(sender.id, senderTx), addTx(rec.id, receiverTx),
         notify(sender.id, 'Money sent', `You sent ${money(amt)} to ${rec.fullName}`, 'tx'),
@@ -822,12 +823,13 @@ exports.handler = async (event) => {
       const acct = (account || dest || (fields && (fields.account || fields.accountNumber)) || '').trim();
       if (!acct) return err('Enter your account email or username');
       const providedFields = fields || {};
-      const savedFields = { account: acct }; const fieldLabels = {};
+      const savedFields = {}; const fieldLabels = {};
       for (const ef of (meta.extraFields || [])) {
         const v = String(providedFields[ef.key] || '').trim();
         if (ef.required && !v) return err(ef.label + ' is required');
         if (v) { savedFields[ef.key] = v; fieldLabels[ef.key] = ef.label; }
       }
+      if (!savedFields.account && acct) { savedFields.account = acct; fieldLabels.account = meta.placeholder || 'Account'; }
       const u = byId.get(me.id); if (!u) return err('Not found', 404);
       if (!tvOk(me, u)) return err('Session expired', 401);
       if (u.status !== 'active') return err('Account not active');
@@ -840,7 +842,7 @@ exports.handler = async (event) => {
       let savedMethodOut = null;
       if (saveMethod === true) {
         u.savedMethods = u.savedMethods || [];
-        const existing = u.savedMethods.find(sm => sm.methodKey === meta.key && sm.fields && sm.fields.account === acct);
+        const existing = u.savedMethods.find(sm => sm.methodKey === meta.key && sm.fields && (sm.fields.account === acct || sm.fields.accountNumber === savedFields.accountNumber));
         if (existing) {
           existing.fields = { ...existing.fields, ...savedFields, account: acct };
           existing.fieldLabels = fieldLabels;
@@ -919,7 +921,7 @@ exports.handler = async (event) => {
         if (v) { saved[ef.key] = v; fieldLabels[ef.key] = ef.label; }
       }
       const acct = String(provided.account || provided.acct || provided.accountNumber || '').trim();
-      if (acct) saved.account = acct;
+      if (acct && !saved.account) { saved.account = acct; fieldLabels.account = meta.placeholder || 'Account'; }
       u.savedMethods = u.savedMethods || [];
       const sm = { id: rid('sm_'), methodKey: meta.key, methodName: meta.name, fields: saved, fieldLabels, createdAt: Date.now() };
       u.savedMethods.push(sm); await saveUser(u);
